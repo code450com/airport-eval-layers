@@ -29,6 +29,10 @@ jobs:
       - name: Draw the layers
         run: python3 render.py
 
+      - name: Upper air (GFS tropopause and jet, MRMS echo tops)
+        continue-on-error: true
+        run: python3 upper.py
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

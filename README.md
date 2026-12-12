@@ -1,4 +1,4 @@
-# Airport Eval layers (icing and turbulence)
+# Airport Eval layers (icing, turbulence, jet stream, tropopause, storm tops)
 
 An hourly GitHub job for Code450 Airport Eval. It downloads NOAA's 3 km icing (IFI) and turbulence (GTG) forecasts
 (NOAA/NCEP DAFS, public domain) and publishes small map images and grids on this repo's GitHub Pages site,
@@ -19,3 +19,12 @@ From then on it runs every hour by itself. If a run fails, open it and send the 
 - `manifest.json`: cycle, valid times, altitude bands, file names
 - `ice_fNNN_B.png`, `turb_fNNN_B.png`: transparent Web Mercator images per altitude band
 - `ice_fNNN.json`, `turb_fNNN.json`: 0.5° grids by altitude for the route side view
+
+## Upper air (upper.py, same job)
+Runs after `render.py`; if it fails, the icing and turbulence layers still publish.
+- `ua_fNNN.json` (GFS forecast hours 0-48, every 3 h): 1 degree grids of tropopause flight level, jet core (max wind) flight level, speed and direction, for the Upper Air route side view.
+- `jet_fNNN.png`: Web Mercator jet stream image (max wind 50 kt and up, arrows at 70 kt and up) for the Route Map.
+- `tops.json`, `tops.png`: latest NOAA MRMS radar echo tops (18 dBZ), 15,000 ft and up.
+- `manifest.json` gets `ua` and `tops` sections.
+GFS changes every 6 hours: when the live site already has the newest cycle, its files are copied instead of made again.
+Sources: NOAA GFS and MRMS on the NOAA Open Data AWS buckets (public domain). Awareness only.

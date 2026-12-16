@@ -149,6 +149,7 @@ def ash_adv():
         except Exception:
             continue
         for blk in re.split(r"\n(?=\s*(?:FV\w{4}\d\d \w{4} \d{6}|VA ADVISORY))", b):
+            if re.search(r"STATUS:\s*(TEST|EXER)", blk): continue  # VAAC test or exercise advisories (Montreal sends tests)
             v = parse_vaa(blk)
             if not v or not v["iss"]: continue
             if (NOW - dt.datetime.strptime(v["iss"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)).total_seconds() > 30 * 3600: continue

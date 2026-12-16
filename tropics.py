@@ -23,6 +23,8 @@ JTWC = "https://www.metoc.navy.mil/jtwc"
 UA = "Mozilla/5.0 (compatible; code450-airport-eval-layers; GitHub Action)"
 BUA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 NOW = dt.datetime.now(dt.timezone.utc)
+T0 = time.time()
+BUDGET = 240          # seconds for the whole step; seas stops early so the hourly job stays quick
 ERRS = []
 
 def get(url, tries=3, browser=False, timeout=60):
@@ -361,23 +363,24 @@ def seas(prev):
     if prev and prev.get("zones") and prev.get("geo_at") and NOW.timestamp() - prev["geo_at"] < 7 * 86400:
         zones = [{"id": z["id"], "name": z["name"], "rings": z["rings"]} for z in prev["zones"]]; geo_at = prev["geo_at"]
     if not zones:
-        J = json.loads(get("https://api.weather.gov/zones?type=offshore&include_geometry=true", timeout=120))
+        J = json.loads(get("https://api.weather.gov/zones?type=offshore&include_geometry=true", tries=2, timeout=60))
         zones = []
         for f in J.get("features") or []:
             p = f.get("properties") or {}; g = f.get("geometry")
             zid = p.get("id") or (f.get("id") or "").rsplit("/", 1)[-1]
             if not zid: continue
-            if not g:
-                try: g = json.loads(get(f"https://api.weather.gov/zones/offshore/{zid}")).get("geometry")
+            if not g and time.time() - T0 < BUDGET * 0.6:
+                try: g = json.loads(get(f"https://api.weather.gov/zones/offshore/{zid}", tries=1, timeout=20)).get("geometry")
                 except Exception: g = None
             if not g: continue
             rings = [r[0] for r in g["coordinates"]] if g["type"] == "MultiPolygon" else [g["coordinates"][0]] if g["type"] == "Polygon" else []
-            zones.append({"id": zid, "name": p.get("name"), "rings": [simplify(r, 150) for r in rings]})
+            zones.append({"id": zid, "name": p.get("name"), "rings": [simplify(r, 80) for r in rings]})
         geo_at = int(NOW.timestamp())
     ok = 0
     for z in zones:
+        if time.time() - T0 > BUDGET: print("  seas: time budget reached"); break
         try:
-            t = text(f"https://tgftp.nws.noaa.gov/data/forecasts/marine/offshore/{z['id'][:2].lower()}/{z['id'].lower()}.txt", tries=2, timeout=30)
+            t = text(f"https://tgftp.nws.noaa.gov/data/forecasts/marine/offshore/{z['id'][:2].lower()}/{z['id'].lower()}.txt", tries=1, timeout=15)
             z.update(parse_off(t)); ok += 1
         except Exception: pass
     print(f"  offshore zones {len(zones)}, forecasts {ok}")
@@ -425,7 +428,7 @@ def main():
     if sea: man["seas"] = {"file": "seas.json", "made": sea.get("made")}
     json.dump(man, open(mp, "w"), indent=1)
     for e in ERRS: print("  !", e)
-    print("tropics done")
+    print(f"tropics done in {time.time() - T0:.0f} s")
 
 if __name__ == "__main__":
     main()

@@ -41,6 +41,10 @@ jobs:
         continue-on-error: true
         run: python3 storms.py
 
+      - name: WPC heavy-snow odds (4, 8, 12 in, days 1-3) for the blended snow forecast
+        continue-on-error: true
+        run: python3 wpc_snow.py
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

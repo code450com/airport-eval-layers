@@ -49,3 +49,9 @@ Sources: NOAA NHC/CPHC/NWS and U.S. Navy/Air Force JTWC, public. Regional center
   the chance of lightning in the next 30 minutes.
 - The page adds live NWS warning shapes itself, and fresher watches/MDs/reports from the Cloudflare helper's `/storm` when it has it.
 - `manifest.json` gets a `storms` section; problems are listed in `storms.json` → `errs` and in the job log.
+
+## WPC heavy-snow odds (wpc_snow.py, same job)
+Runs before publishing; if it fails, the other layers still publish.
+- `wpcsnow.json`: the NWS Weather Prediction Center chance of more than 4, 8 and 12 in of snow for days 1-3, as polygons
+  (ftp.wpc.ncep.noaa.gov/shapefiles/ww). The page's blended snow forecast uses it to set the low and high ends of its snow range.
+  Issued Sep 15 - May 15; off season the file is empty.

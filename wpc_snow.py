@@ -89,6 +89,7 @@ def main():
             if ".shp" in mem and ".dbf" in mem:
                 sf = shapefile.Reader(shp=io.BytesIO(mem[".shp"]), shx=io.BytesIO(mem[".shx"]) if ".shx" in mem else None, dbf=io.BytesIO(mem[".dbf"]))
                 fields = [f[0] for f in sf.fields[1:]]
+                print("  fields:", fields, "first:", [list(r) for r in sf.records()[:3]])
                 for sr in sf.iterShapeRecords():
                     p = prob_of(list(sr.record), fields)
                     rr = rings(sr.shape)

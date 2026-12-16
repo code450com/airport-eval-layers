@@ -8,10 +8,11 @@ Source: SIA (Service de l'information aéronautique), eAIP France and overseas (
 CAR-SAM-NAM Antilles/Guyane/St-Pierre, RUN Réunion/Mayotte). Licence: Licence Ouverte / Open Licence (Etalab):
 copy allowed with credit "SIA" and the date of the last update (the AIRAC date). We keep the text word for word.
 
-eaip.json:
-  { made, airac: "2026-11-26", src, lic, regions: {REG: base_url}, errs: [...],
-    apts: { ICAO: { r: REG, u: page_url, n: name, s: [[num, title, [row, ...]], ...] } } }
-  num = AD 2 section number ("2.3"); title = section title as printed; row = one table row's cells joined by " | ".
+eaip.json (index): { made, airac: "2026-11-26", src, lic, regions: {REG: base_url}, errs: [...], apts: { ICAO: [REG, name] } }
+ad/ICAO.json (one per aerodrome, the page loads it on demand): { airac, src, u: page_url, n: name, s: [[num, title, [row, ...]], ...] }
+  num = AD 2 section number ("2.3"); title = English section title; row = English side of one table row
+  ("Label: value", or cells joined by " | "; numbered 2.20-2.23 paragraphs keep their heading + text, newlines kept).
+The hourly layers job copies eaip.json and ad/ into gh-pages under eaip/.
 Only the sections a pilot brief uses are kept (see KEEP).
 """
 import json, os, re, sys, time
@@ -85,46 +86,86 @@ def clean(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
 
+def txt(el):
+    """Text of an element, line breaks kept as newlines."""
+    for br in el.find_all("br"):
+        br.replace_with("\ue000")
+    for p_ in el.find_all(["p", "li", "div"]):
+        p_.insert_after("\ue000")
+    t = re.sub(r"[ \t\r\n\f\v\u00a0]+", " ", el.get_text(" "))
+    lines = [x.strip() for x in t.split("\ue000")]
+    return "\n".join(x for x in lines if x)
+
+
+def en_of(td):
+    """English text of a cell: the --en span(s) when the cell has them, else the .foreign span, else all of it."""
+    en = td.find_all(id=re.compile(r"--en$"))
+    if en:
+        return "\n".join(t for t in (txt(x) for x in en) if t)
+    if td.find(id=re.compile(r"--fr$")):
+        return ""
+    f = td.find(class_="foreign")
+    if f:
+        return txt(f)
+    return txt(td)
+
+
 def parse(html):
-    """Return (name, [[num, title, rows]]) from one AD 2 page."""
+    """Return (name, [[num, title, rows]]) from one AD 2 page. Rows are the English side of the bilingual page."""
     soup = BeautifulSoup(html, "html.parser")
-    for x in soup(["script", "style", "del"]):  # <del> = text removed this cycle
-        x.decompose()
-    for x in soup.select(".AmdtDeletedAIRAC, .sdParams, .hidden"):
+    for x in soup(["script", "style", "del"]):  # <del> = text taken out this cycle
         x.decompose()
     name = ""
-    secs, cur = [], None
-    # Headings: any element whose own text starts with "<ICAO> AD 2.N" (or "AD 2.N"), e.g. "LFPG AD 2.3 HORAIRES ..."
-    head_re = re.compile(r"^(?:[A-Z]{4}\s+)?AD\s*2\.(\d{1,2})\b\.?\s*(.*)$")
-    body = soup.body or soup
-    for el in body.find_all(["h1", "h2", "h3", "h4", "h5", "p", "div", "tr"], recursive=True):
-        if el.name != "tr":
-            if el.find(["h1", "h2", "h3", "h4", "h5", "table"]) is not None and el.name in ("div", "p"):
+    h3 = soup.find("h3", class_="TitleAD")
+    if h3:
+        name = clean(h3.get_text(" "))
+    out = []
+    for h in soup.find_all("h4", class_="Title"):
+        nb = h.find(class_="Numbering")
+        m = re.search(r"AD\s*2\.(\d{1,2})\s*$", clean(nb.get_text(" ")) if nb else "")
+        if not m:
+            continue
+        num = "2." + m.group(1)
+        if num not in KEEP:
+            continue
+        f = h.find(class_="foreign")
+        title = clean(f.get_text(" ")) if f else clean(h.get_text(" "))
+        box = h.parent
+        rows = []
+        for tr in box.find_all("tr"):
+            if tr.find("tr") is not None:
                 continue
-            txt = clean(el.get_text(" "))
-            m = head_re.match(txt)
-            if m and len(txt) < 200 and el.name in ("h1", "h2", "h3", "h4", "h5", "div", "p"):
-                num = "2." + m.group(1)
-                if num == "2.1" and not name:
-                    name = clean(m.group(2))
-                if cur and cur[0] == num:
+            tds = tr.find_all(["td", "th"], recursive=False)
+            if not tds:
+                continue
+            if any(td.find(id=re.compile(r"--(en|fr)$")) for td in tds) or (len(tds) >= 2 and tds[1].find(class_="foreign")):
+                # 2.1-2.19 style: [n, "French / English" label, value fr, value en] or [n, label, value]
+                lab = en_of(tds[1]) if len(tds) > 1 else ""
+                val = "\n".join(v for v in (en_of(td) for td in tds[2:]) if v)
+                if not val or val in ("NIL", "-"):
                     continue
-                cur = [num, clean(m.group(2)), []]
-                secs.append(cur)
-            continue
-        if cur is None or cur[0] not in KEEP:
-            continue
-        if el.find("tr") is not None:  # outer row of a nested table
-            continue
-        cells = [clean(td.get_text(" ")) for td in el.find_all(["td", "th"], recursive=False)]
-        cells = [c for c in cells if c and c not in ("-", "NIL")] or []
-        row = " | ".join(cells)[:700]
-        if row and row not in cur[2]:
-            cur[2].append(row)
-    if not name:
-        t = soup.find("title")
-        name = clean(t.get_text()) if t else ""
-    out = [s for s in secs if s[0] in KEEP and s[2]]
+                row = f"{lab}: {val}" if lab else val
+            elif len(tds) == 5 and not txt(tds[2]):
+                # 2.20+ style: [n fr, text fr, gap, n en, text en]
+                n_, t_ = txt(tds[3]), txt(tds[4]) or txt(tds[1])
+                row = f"{n_} {t_}".strip()
+            else:
+                cells = [txt(td) for td in tds]
+                row = " | ".join(c for c in cells if c)
+            row = row.strip()[:900]
+            if row and row not in rows:
+                rows.append(row)
+        title = re.sub(r"^AD 2 [A-Z]{4}\.AD 2\.\d+\s*", "", title)
+        if num in ("2.20", "2.21", "2.22", "2.23"):  # numbered paragraphs: join each heading with its text
+            g = []
+            for r in rows:
+                if re.match(r"^\d+(\.\d+)+\s+[^a-z]*$", r) or not g:
+                    g.append(r)
+                else:
+                    g[-1] = (g[-1] + "\n" + r)[:1500]
+            rows = [r for r in g if "\n" in r or not re.match(r"^\d+(\.\d+)+\s+[^a-z]*$", r)]
+        if rows:
+            out.append([num, title, rows])
     return name, out
 
 
@@ -140,16 +181,12 @@ def main():
     d = find_cycle(now)
     if not d:
         errs.append("no AIRAC cycle found on the SIA site")
-        if prev:
-            prev["errs"] = errs
-            json.dump(prev, open(f"{OUT}/eaip.json", "w"), ensure_ascii=False, separators=(",", ":"))
-        else:
-            json.dump({"made": now.isoformat(), "airac": None, "apts": {}, "errs": errs}, open(f"{OUT}/eaip.json", "w"))
+        open(f"{OUT}/.skip", "w").write("none")
         print("\n".join(errs)); return
     airac = f"{d:%Y-%m-%d}"
     if prev and prev.get("airac") == airac and prev.get("apts") and not FORCE:
         print("eAIP", airac, "already done:", len(prev["apts"]), "aerodromes")
-        json.dump(prev, open(f"{OUT}/eaip.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        open(f"{OUT}/.skip", "w").write(airac)
         return
     apts, regs, n = {}, {}, 0
     for reg in REGIONS:
@@ -176,12 +213,15 @@ def main():
                 errs.append(f"{icao}: {e}"); continue
             if not secs:
                 errs.append(f"{icao}: no sections parsed"); continue
-            apts[icao] = {"r": reg, "u": u, "n": name, "s": secs}
+            apts[icao] = [reg, name]
+            os.makedirs(f"{OUT}/ad", exist_ok=True)
+            json.dump({"airac": airac, "src": "SIA eAIP", "u": u, "n": name, "s": secs},
+                      open(f"{OUT}/ad/{icao}.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    if not apts:  # keep the last good copy on the branch
+        open(f"{OUT}/.skip", "w").write("empty")
+        print("no aerodromes read; keeping the last copy"); print("\n".join(errs[:20])); return
     doc = {"made": now.isoformat(timespec="seconds"), "airac": airac, "src": "SIA eAIP",
            "lic": "Licence Ouverte / Open Licence (Etalab), credit SIA", "regions": regs, "errs": errs[:200], "apts": apts}
-    if not apts and prev:  # keep the last good copy
-        prev["errs"] = errs[:200]
-        doc = prev
     json.dump(doc, open(f"{OUT}/eaip.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("eAIP", airac, len(apts), "aerodromes,", len(errs), "problems", flush=True)
     for e in errs[:20]:

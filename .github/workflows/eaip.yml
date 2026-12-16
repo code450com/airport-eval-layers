@@ -44,6 +44,7 @@ jobs:
       - name: Publish to the eaip branch (the hourly layers job copies it to gh-pages)
         run: |
           cd out_eaip
+          if [ -f .skip ]; then echo "Nothing new ($(cat .skip)); branch left as is."; exit 0; fi
           git init -q -b eaip
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

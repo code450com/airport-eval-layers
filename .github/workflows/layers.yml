@@ -63,7 +63,10 @@ jobs:
 
       - name: French eAIP aerodrome lines (copied from the eaip branch, made by eaip.yml each AIRAC)
         continue-on-error: true
-        run: curl -sSfL -o out/eaip.json "https://raw.githubusercontent.com/${{ github.repository }}/eaip/eaip.json"
+        run: |
+          mkdir -p out/eaip
+          curl -sSfL "https://codeload.github.com/${{ github.repository }}/tar.gz/refs/heads/eaip" | tar xz -C out/eaip --strip-components=1
+          rm -rf out/eaip/raw
 
       - name: Volcanic ash advisories, wildfire smoke (HRRR, satellite) and wildlife strike counts
         continue-on-error: true

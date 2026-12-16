@@ -13,6 +13,10 @@ on:
         description: "Test run: stop after this many aerodromes (0 = all)"
         required: false
         default: "0"
+      probe:
+        description: "Only look for each region's aerodrome list, publish to the eaip-probe branch (1 = yes)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -39,15 +43,17 @@ jobs:
         env:
           EAIP_FORCE: ${{ github.event.inputs.force }}
           EAIP_LIMIT: ${{ github.event.inputs.limit }}
+          EAIP_PROBE: ${{ github.event.inputs.probe }}
         run: python3 eaip.py
 
       - name: Publish to the eaip branch (the hourly layers job copies it to gh-pages)
         run: |
           cd out_eaip
           if [ -f .skip ]; then echo "Nothing new ($(cat .skip)); branch left as is."; exit 0; fi
-          git init -q -b eaip
+          BR=eaip; if [ -f probe.json ]; then BR=eaip-probe; fi
+          git init -q -b $BR
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "eAIP $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" eaip
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" $BR

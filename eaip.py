@@ -72,14 +72,37 @@ def find_cycle(now):
     return None
 
 
-def ad_list(base):
-    """All AD 2 page names (ICAO) linked from the region's menu."""
-    found = set()
-    for p in ("eAIP/FR-menu-fr-FR.html", "eAIP/menu-fr-FR.html", "toc-frameset-fr-FR.html", "index-fr-FR.html"):
-        t = get(f"{base}/{p}", tries=1)
-        if t:
-            found |= set(re.findall(r"FR-AD-2\.([A-Z]{4})-fr-FR\.html", t))
+MENUS = ("eAIP/FR-menu-fr-FR.html", "eAIP/menu-fr-FR.html", "toc-frameset-fr-FR.html", "index-fr-FR.html",
+         "eAIP/PF-menu-fr-FR.html", "eAIP/NC-menu-fr-FR.html", "eAIP/RUN-menu-fr-FR.html", "eAIP/CAR-menu-fr-FR.html",
+         "eAIP/FR-menu-en-GB.html", "index-en-GB.html", "index.html", "eAIP/", "")
+
+
+def ad_list(base, probe=None):
+    """All AD 2 page names (ICAO) linked from the region's menu (frames and menus are followed one level)."""
+    found, seen = set(), set()
+    todo = [f"{base}/{p}" for p in MENUS]
+    while todo:
+        u = todo.pop(0)
+        if u in seen or len(seen) > 40:
+            continue
+        seen.add(u)
+        t = get(u, tries=1)
+        if probe is not None:
+            probe.append([u, (t or "")[:20000] if t else None])
+        if not t:
+            continue
+        found |= set(re.findall(r"[A-Z]{2,3}-AD-2\.([A-Z]{4})-(?:fr-FR|en-GB)\.html", t))
+        if not found:  # follow frame and menu links
+            for h in re.findall(r'(?:src|href)="([^"#]+?\.html)"', t):
+                if re.search(r"menu|toc|index|frame", h, re.I):
+                    todo.append(requests.compat.urljoin(u, h))
+        else:
+            break
     return sorted(found)
+
+
+def page_name(base, icao, menu_text=None):
+    return f"{base}/eAIP/FR-AD-2.{icao}-fr-FR.html"
 
 
 def clean(s):
@@ -188,6 +211,12 @@ def main():
         print("eAIP", airac, "already done:", len(prev["apts"]), "aerodromes")
         open(f"{OUT}/.skip", "w").write(airac)
         return
+    if os.environ.get("EAIP_PROBE") == "1":  # find each region's menu: save what the site answers
+        pr = {}
+        for reg in REGIONS:
+            P = []; lst = ad_list(base_for(d, reg), P); pr[reg] = {"n": len(lst), "first": lst[:5], "tried": [[u, (t[:3000] if t else None)] for u, t in P]}
+        json.dump(pr, open(f"{OUT}/probe.json", "w"), ensure_ascii=False, indent=1)
+        print(json.dumps({k: [v["n"], v["first"]] for k, v in pr.items()})); return
     apts, regs, n = {}, {}, 0
     for reg in REGIONS:
         base = base_for(d, reg)

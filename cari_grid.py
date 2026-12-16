@@ -1,28 +1,36 @@
-"""Run FAA CARI-7 over a grid and write cari/dose.json (stage 1: probe the download, copy its text files and
-the program's first output into cari/probe/ so the input format can be read)."""
-import os, shutil, subprocess, sys, glob
+"""Run FAA CARI-7 over a grid and write cari/dose.json.
+Stage 2 probe: copy SOLARMOD files, fetch the FAA heliocentric page, run a small batch LOC test and time it."""
+import os, shutil, subprocess, sys, glob, time, urllib.request
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r"C:\cari\x"
 HERE = os.path.dirname(os.path.abspath(__file__))
 P = os.path.join(HERE, "cari", "probe")
 os.makedirs(P, exist_ok=True)
-lst = []
-for root, _, files in os.walk(SRC):
-    for f in files:
-        fp = os.path.join(root, f); sz = os.path.getsize(fp); rel = os.path.relpath(fp, SRC)
-        lst.append(f"{sz:>10}  {rel}")
-        ext = f.lower().rsplit(".", 1)[-1] if "." in f else ""
-        if sz < 300_000 and ext in ("txt", "ini", "md", "inp", "dat", "csv", "bat", "cfg", "def", "loc", "fli", "out", "log") and len(lst) < 400:
-            d = os.path.join(P, "files", os.path.dirname(rel)); os.makedirs(d, exist_ok=True)
-            shutil.copy(fp, d)
-open(os.path.join(P, "listing.txt"), "w").write("\n".join(lst))
-exes = [x for x in glob.glob(os.path.join(SRC, "**", "*.exe"), recursive=True)]
-log = []
-for e in exes[:3]:
+D = glob.glob(os.path.join(SRC, "**", "cari-7.exe"), recursive=True)[0]
+W = os.path.dirname(D)
+for f in glob.glob(os.path.join(W, "SOLARMOD", "*")):
+    shutil.copy(f, os.path.join(P, os.path.basename(f) + ".txt"))
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+for name, u in [("helio.html", "https://www.faa.gov/data_research/research/med_humanfacs/aeromedical/radiobiology/heliocentric")]:
     try:
-        r = subprocess.run([e], cwd=os.path.dirname(e), input="\n\n\n", capture_output=True, text=True, timeout=60)
-        log.append(f"== {e} rc={r.returncode}\n{r.stdout[-6000:]}\n-- stderr --\n{r.stderr[-3000:]}")
-    except Exception as ex:
-        log.append(f"== {e} failed: {ex}")
-open(os.path.join(P, "run.txt"), "w").write("\n\n".join(log))
-print("\n".join(lst[:200])); print("\n\n".join(log)[:8000])
+        b = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+        open(os.path.join(P, name), "wb").write(b)
+    except Exception as e:
+        open(os.path.join(P, name + ".err"), "w").write(repr(e))
+ini = open(os.path.join(W, "CARI.INI")).read().replace("MENUS     = YES", "MENUS     = NO!").replace("CARI7.RPT = YES", "CARI7.RPT = NO!")
+open(os.path.join(W, "CARI.INI"), "w").write(ini)
+pts = []
+for la in (85, 50, 15):
+    for ft in (35000, 41000, 45000):
+        for dte in ("2026/11/00", "2025/06/00", "2019/12/00"):
+            pts.append(f"N, {la:.4f}, W, {75:.4f}, F, {ft:.1f} , {dte}, H0, D2, P0, C4, S0")
+open(os.path.join(W, "T1.LOC"), "w").write("C test\nSTART----\n" + "\n".join(pts) + "\nSTOP----\n")
+open(os.path.join(W, "DEFAULT.INP"), "w").write("0000/00/00\n 0 \n 0 \n 2 \nT1.LOC\n")
+t = time.time()
+r = subprocess.run([D], cwd=W, input="\n" * 5, capture_output=True, text=True, timeout=600)
+dt = time.time() - t
+out = f"rc={r.returncode} secs={dt:.1f} n={len(pts)}\n{r.stdout[-4000:]}\n-- stderr --\n{r.stderr[-2000:]}\n"
+for f in glob.glob(os.path.join(W, "T1.*")):
+    out += f"\n===== {f}\n" + open(f, errors="replace").read()[:12000]
+open(os.path.join(P, "run2.txt"), "w").write(out)
+print(out[:6000])

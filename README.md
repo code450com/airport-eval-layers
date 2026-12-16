@@ -28,3 +28,14 @@ Runs after `render.py`; if it fails, the icing and turbulence layers still publi
 - `manifest.json` gets `ua` and `tops` sections.
 GFS changes every 6 hours: when the live site already has the newest cycle, its files are copied instead of made again.
 Sources: NOAA GFS and MRMS on the NOAA Open Data AWS buckets (public domain). Awareness only.
+
+## Tropics (tropics.py, same job)
+Runs after `upper.py`; if it fails, everything else still publishes.
+- `tropics.json`: active storms from the National Hurricane Center and Central Pacific Hurricane Center (NHC `CurrentStorms.json`,
+  forecast advisories, cone KMZ, wind speed probability KMZ) and the Joint Typhoon Warning Center (warning texts from its RSS feed,
+  suspect areas from ABPW/ABIO); NHC 7-day outlook areas (`gtwo_shapefiles.zip`); NHC recon plan of the day (Hurricane Hunters).
+  Each storm has its forecast track with 34/50/64 kt wind radii by quadrant; NHC/CPHC storms also have the cone.
+- `seas.json`: NWS offshore waters zones (outline from api.weather.gov, refreshed weekly) with the latest forecast periods and warnings
+  (tgftp.nws.noaa.gov), for the OVERWATER panel.
+- `manifest.json` gets `trop` and `seas` sections; problems are listed in `tropics.json` → `errs` and in the job log.
+Sources: NOAA NHC/CPHC/NWS and U.S. Navy/Air Force JTWC, public. Regional centers (JMA, BoM, Météo-France, IMD) are linked in the app, not copied.

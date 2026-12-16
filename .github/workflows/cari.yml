@@ -1,0 +1,52 @@
+name: CARI-7 dose table
+
+# FAA CARI-7 (free download, Windows command line) run over a grid of altitudes and places for this month's sun.
+# Writes cari/dose.json on main; the hourly layers job copies it to gh-pages as cari-dose.json.
+on:
+  schedule:
+    - cron: "10 6 2 * *"   # 2nd of each month, 06:10Z
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cari
+  cancel-in-progress: false
+
+jobs:
+  cari:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download CARI-7 from the FAA
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $u = 'https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/aeromedical/cari_7exe.zip'
+          New-Item -ItemType Directory -Force -Path C:\cari | Out-Null
+          try { Invoke-WebRequest -Uri $u -OutFile C:\cari\cari7.zip -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } catch { Write-Host "direct link failed: $_" }
+          if (!(Test-Path C:\cari\cari7.zip)) {
+            $p = Invoke-WebRequest -Uri 'https://www.faa.gov/data_research/research/med_humanfacs/aeromedical/radiobiology/cari7' -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' -UseBasicParsing
+            $l = ($p.Links | Where-Object { $_.href -match 'cari_7exe\.zip' } | Select-Object -First 1).href
+            if ($l -notmatch '^https?:') { $l = 'https://www.faa.gov' + $l }
+            Write-Host "zip link: $l"
+            Invoke-WebRequest -Uri $l -OutFile C:\cari\cari7.zip -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
+          }
+          Expand-Archive C:\cari\cari7.zip -DestinationPath C:\cari\x -Force
+          Get-ChildItem -Recurse C:\cari\x | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300 | Write-Host
+      - name: Run the grid
+        shell: pwsh
+        run: python cari_grid.py C:\cari\x
+      - name: Save
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add cari
+          git commit -q -m "CARI-7 dose table $(date -u +%Y-%m)" || echo "nothing new"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

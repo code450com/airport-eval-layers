@@ -45,6 +45,14 @@ jobs:
         continue-on-error: true
         run: python3 wpc_snow.py
 
+      - name: Space weather (NOAA scales, ICAO advisories, D-RAP HF absorption, Kp, sunspots)
+        continue-on-error: true
+        run: python3 swx.py
+
+      - name: CARI-7 dose table (made monthly by cari.yml, copied as is)
+        continue-on-error: true
+        run: if [ -f cari/dose.json ]; then cp cari/dose.json out/cari-dose.json; fi
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

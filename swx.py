@@ -77,9 +77,9 @@ def parse_area(txt):
     if len(lon) >= 2:
         f = lambda h, v: (-1 if h == "W" else 1) * float(v)
         a["lon"] = [f(*lon[0]), f(*lon[1])]
-    m = re.search(r"ABV FL(\d{3})", t)
+    m = re.search(r"ABV FL\s*(\d{3})", t)
     if m: a["flLo"] = int(m.group(1))
-    m = re.search(r"FL(\d{3})\s*-\s*(?:FL)?(\d{3})", t)
+    m = re.search(r"FL\s*(\d{3})\s*-\s*(?:FL\s*)?(\d{3})", t)
     if m: a["flLo"], a["flHi"] = int(m.group(1)), int(m.group(2))
     # explicit polygon N2000 W07000 - ...
     pts = re.findall(r"\b([NS])(\d{2})(\d{2})?\s+([EW])(\d{3})(\d{2})?\b", t)
@@ -98,7 +98,7 @@ def parse_adv(msg):
     o["kind"], o["sev"] = (m.group(1), m.group(2)) if m else (eff.strip().upper()[:20], "")
     # observed + forecast blocks: "OBS SWX: 08/1200Z HNH HSH E180 - W180" ; "FCST SWX +6 HR: 08/1800Z ..."
     o["at"] = []
-    for lab, rest in re.findall(r"^\s*(OBS SWX|FCST SWX \+\s*\d+\s*HR):\s*(.*?)\s*$", t, re.M):
+    for lab, rest in re.findall(r"^\s*(OBS SWX|FCST SWX(?: \+\s*\d+\s*HR)?):\s*(.*?)\s*$", t, re.M):
         m2 = re.match(r"(\d{2})/(\d{4})Z\s*(.*)", rest)
         a = parse_area(m2.group(3) if m2 else rest)
         a["lab"] = lab
@@ -114,10 +114,10 @@ def advisories():
     rows = j if isinstance(j, list) else j.get("advisories") or j.get("data") or []
     out = []
     for r in rows[:60]:
-        msg = r.get("message") or r.get("text") or r.get("advisory") or (r if isinstance(r, str) else "")
+        msg = r if isinstance(r, str) else (r.get("message") or r.get("text") or r.get("advisory") or next((v for v in r.values() if isinstance(v, str) and "SWX" in v.upper()), "")) if isinstance(r, dict) else ""
         if not isinstance(msg, str) or "SWX" not in msg.upper(): continue
         a = parse_adv(msg)
-        a["issued"] = r.get("issue_datetime") or r.get("issued") or r.get("issue_time") if isinstance(r, dict) else None
+        a["issued"] = (r.get("issue_datetime") or r.get("issued") or r.get("issue_time")) if isinstance(r, dict) else None
         out.append(a)
     return {"n": len(rows), "keys": sorted(rows[0].keys()) if rows and isinstance(rows[0], dict) else None, "list": out}
 

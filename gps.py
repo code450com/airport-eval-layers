@@ -203,15 +203,16 @@ def main():
             old = {(round(c[0] / D), round(c[1] / D)): c for c in prev.get("cells", [])}
             # days since the previous run (normally 1) shift the 7-day masks
             sh = 1
-            if prev.get("day"):
-                sh = max(1, (datetime.fromisoformat(day) - datetime.fromisoformat(prev["day"])).days)
+            if prev.get("day"):  # same day again (forced): redo today's bit, no shift
+                sh = max(0, (datetime.fromisoformat(day) - datetime.fromisoformat(prev["day"])).days)
             cells = []
             for k in set(N) | set(old):
                 n, b = N.get(k, 0), max(0, B.get(k, 0) - 1)
                 pct = b / n if n >= 3 else 0
                 o = old.get(k)
-                m2 = (((o[4] << sh) if o else 0) | (1 if pct >= .02 else 0)) & 127
-                m10 = (((o[5] << sh) if o else 0) | (1 if pct >= .10 else 0)) & 127
+                b2, b10 = ((o[4] << sh) & ~(0 if sh else 1), (o[5] << sh) & ~(0 if sh else 1)) if o else (0, 0)
+                m2 = (b2 | (1 if pct >= .02 else 0)) & 127
+                m10 = (b10 | (1 if pct >= .10 else 0)) & 127
                 if m2 or m10:
                     cells.append([round(k[0] * D, 1), round(k[1] * D, 1), n, b, m2, m10])
             cells.sort()

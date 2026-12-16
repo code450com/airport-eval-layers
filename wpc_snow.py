@@ -1,7 +1,7 @@
 """WPC heavy-snow odds for Airport Eval's blended snow forecast (2026-12-16).
 
 Downloads the NWS Weather Prediction Center winter probability shapefiles (chance of more than
-4, 8 and 12 inches of snow, days 1-3, issued Sep 15 - May 15) from ftp.wpc.ncep.noaa.gov/shapefiles/ww
+4, 8 and 12 inches of snow, days 1-3, issued Sep 15 - May 15) from ftp.wpc.ncep.noaa.gov/shapefiles/ww/dayN/
 and writes out/wpcsnow.json:
   {"at": ms, "c": cycle ms, "d": [{"n": 1, "a": start ms, "b": end ms, "t": {"4": [{"p": 40, "r": [[[lon, lat], ...], ...]}], "8": [...], "12": [...]}}]}
 The page checks which polygons hold the airport and uses the highest chance. A zero-size file means under 10% everywhere.
@@ -54,15 +54,23 @@ def rings(shape):
 
 
 def main():
-    idx = get(BASE).decode("utf-8", "replace")
-    names = set(re.findall(r'href="(day([123])_psnow_gt_(\d\d)_(\d{10})\.tar)"', idx))
+    names = set()
+    for dd in (1, 2, 3):  # files sit in day1/, day2/, day3/
+        try:
+            idx = get(BASE + "day%d/" % dd).decode("utf-8", "replace")
+        except Exception as e:
+            print("day%d index failed:" % dd, e)
+            continue
+        found = re.findall(r'href="(day([123])_psnow_gt_(\d\d)_(\d{10})\.tar)"', idx)
+        print("day%d:" % dd, len(found), "dated snow files")
+        names |= {("day%d/" % dd + n, d, nn, cyc) for n, d, nn, cyc in found}
     best = {}
     for name, d, nn, cyc in names:
         k = (int(d), int(nn))
         if k not in best or cyc > best[k][1]:
             best[k] = (name, cyc)
     if not best:
-        json.dump({"at": int(time.time() * 1000), "c": None, "d": [], "note": "no WPC winter files (off season Sep 15 - May 15)"}, open("out/wpcsnow.json", "w"))
+        json.dump({"at": int(time.time() * 1000), "c": None, "d": [], "note": "no WPC winter files found (off season Sep 15 - May 15, or the folder changed)"}, open("out/wpcsnow.json", "w"))
         print("no files")
         return
     cyc = max(v[1] for v in best.values())

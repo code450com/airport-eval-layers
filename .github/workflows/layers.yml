@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install numpy pygrib pyproj pillow pyshp
+        run: pip install numpy pygrib pyproj pillow pyshp shapely requests
 
       - name: Draw the layers
         run: python3 render.py
@@ -48,6 +48,10 @@ jobs:
       - name: Space weather (NOAA scales, ICAO advisories, D-RAP HF absorption, Kp, sunspots)
         continue-on-error: true
         run: python3 swx.py
+
+      - name: Conflict zones (FAA prohibitions and advisories, EASA conflict zone list) and country outlines for overflight permits
+        continue-on-error: true
+        run: python3 conflict.py
 
       - name: CARI-7 dose table (made monthly by cari.yml, copied as is)
         continue-on-error: true

@@ -225,7 +225,15 @@ def main():
         open(f"{OUT}/.skip", "w").write(airac)
         return
     if os.environ.get("EAIP_PROBE") == "1":  # find each region's menu: save what the site answers
-        pr = {}
+        pr = {"status": []}
+        for c in airacs(now):
+            for reg, k in (("PAC-P", "NTAA"), ("PAC-P", "NTTB"), ("PAC-N", "NWWW"), ("CAR-SAM-NAM", "TFFR")):
+                u = f"{base_for(c, reg)}/eAIP/FR-AD-2.{k}-fr-FR.html"
+                try:
+                    r = S.get(u, timeout=30, allow_redirects=False); pr["status"].append([u, r.status_code, r.headers.get("Location"), len(r.content)])
+                except Exception as e:
+                    pr["status"].append([u, str(e)])
+        print("\n".join(str(x) for x in pr["status"]))
         for reg in REGIONS:
             P = []; lst = ad_list(base_for(d, reg), P); pr[reg] = {"n": len(lst), "first": lst[:5], "tried": [[u, (t[:3000] if t else None)] for u, t in P]}
         json.dump(pr, open(f"{OUT}/probe.json", "w"), ensure_ascii=False, indent=1)

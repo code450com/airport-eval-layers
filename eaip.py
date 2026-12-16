@@ -237,7 +237,7 @@ def main():
         for reg in REGIONS:
             P = []; lst = ad_list(base_for(d, reg), P); pr[reg] = {"n": len(lst), "first": lst[:5], "tried": [[u, (t[:3000] if t else None)] for u, t in P]}
         json.dump(pr, open(f"{OUT}/probe.json", "w"), ensure_ascii=False, indent=1)
-        print(json.dumps({k: [v["n"], v["first"]] for k, v in pr.items()})); return
+        print(json.dumps({k: [v["n"], v["first"]] for k, v in pr.items() if k != "status"})); return
     apts, regs, n = {}, {}, 0
     wl = world_icaos()
     for reg in REGIONS:

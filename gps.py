@@ -159,13 +159,16 @@ def easa():
             if hdr is None and any("spoof" in c for c in low):
                 hdr = low
                 continue
-            ic = next((c for c in cells if re.fullmatch(r"[A-Z]{4}", c)), None)
+            # columns by header (rank, region, ICAO, name, spoofing, reported): the region can also be four letters ("ASIA")
+            ii = next((i for i, c in enumerate(hdr or []) if "icao" in c), None)
+            si = next((i for i, c in enumerate(hdr or []) if "spoof" in c), None)
+            off = len(cells) - len(hdr) if hdr else 0  # a row without the rank cell shifts left
+            ic = cells[ii + off] if ii is not None and 0 <= ii + off < len(cells) and re.fullmatch(r"[A-Z]{4}", cells[ii + off]) else None
+            if not ic:
+                ic = next((c for c in cells if re.fullmatch(r"[A-Z]{4}", c) and c not in ("ASIA", "EURO", "AFRI", "MIDE")), None)
             if not ic:
                 continue
-            sp = 0
-            if hdr and "spoofing" in " ".join(hdr):
-                i = next(i for i, c in enumerate(hdr) if "spoof" in c)
-                sp = 1 if i < len(cells) and "*" in cells[i] else 0
+            sp = 1 if si is not None and 0 <= si + off < len(cells) and "*" in cells[si + off] else 0
             L.append([ic, sp])
         if L and f"d{nd}" not in out:
             out[f"d{nd}"] = L

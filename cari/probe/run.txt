@@ -1,0 +1,126 @@
+== C:\cari\x\CARI_7_DVD\cari-7.exe rc=24
+ Reading primary airport database
+ Adding any user entered airports
+ Generating sorted airport lists
+ OS is WIN
+ Loading Forbush data
+ Loading CARI-6 heliocentric potential data
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+   CARI-7                       Civil Aerospace Medical Institute
+   April 23, 2020 (4.1.3)         Federal Aviation Administration
+ 
+ 
+                           MAIN MENU                        
+  
+          <1>  HELP file (Read me).                         
+  
+          <2>  Galactic cosmic radiation received on flights
+  
+          <3>  View, add, or change airport information.    
+  
+          <4>  Galactic cosmic radiation at user-specified  
+               altitude and geographic coordinates.         
+  
+          <5>  View or update heliocentric potentials,      
+               Kp indices, or Forbush effect data.          
+  
+          <6>  Change output settings. View old results.    
+  
+          <7>  Exit program.                                
+  
+          Type 1, 2, 3, 4, 5, 6, or 7 and press <ENTER> .
+
+-- stderr --
+forrtl: The pipe has been ended.
+
+forrtl: severe (24): end-of-file during read, unit -4, file CONIN$
+
+Image              PC                Routine            Line        Source             
+cari-7.exe         00007FF6CB728EA5  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB724B29  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6E40FF  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6CC418  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6CBB20  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6C4F64  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6C282C  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB6752A5  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB641ED1  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB72C19C  Unknown               Unknown  Unknown
+cari-7.exe         00007FF6CB71417F  Unknown               Unknown  Unknown
+KERNEL32.DLL       00007FF9D967DD37  Unknown               Unknown  Unknown
+ntdll.dll          00007FF9DB01F2BC  Unknown               Unknown  Unknown
+
+
+== C:\cari\x\CARI_7_DVD\KP_INDEX\unix2dos.exe rc=1
+
+-- stderr --
+
+
+== C:\cari\x\CARI_7_DVD\Win64_Intel\cari-7(v4_1_1_win_intel).exe rc=29
+
+-- stderr --
+forrtl: severe (29): file not found, unit 99, file C:\cari\x\CARI_7_DVD\Win64_Intel\CARI.INI
+
+Image              PC                Routine            Line        Source             
+cari-7(v4_1_1_win  00007FF6EB878585  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB874209  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB8337DF  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB81BAF8  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB81B200  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB7F5258  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB79205D  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB79103D  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB87B87C  Unknown               Unknown  Unknown
+cari-7(v4_1_1_win  00007FF6EB86385F  Unknown               Unknown  Unknown
+KERNEL32.DLL       00007FF9D967DD37  Unknown               Unknown  Unknown
+ntdll.dll          00007FF9DB01F2BC  Unknown               Unknown  Unknown

@@ -1,0 +1,1 @@
+We regret that during COVID-19 mandated telework, compiled versions of the Linux executable will not be available until computer access improves.

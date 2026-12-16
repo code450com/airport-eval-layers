@@ -168,7 +168,7 @@ def main():
             if not t:
                 errs.append(f"{icao}: page not reached"); continue
             n += 1
-            if icao in ("LFPG", "LFMN", "NTTB", "TFFJ", "LFLB"):
+            if n <= 2 or icao in ("LFPG", "LFMN", "NTTB", "TFFJ", "LFLB"):
                 open(f"{OUT}/raw/{icao}.html", "w").write(t)  # samples for checking the parser
             try:
                 name, secs = parse(t)

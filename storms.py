@@ -42,9 +42,9 @@ def rdp(pts, eps):
     if len(pts) < 4: return pts
     keep = [False] * len(pts); keep[0] = keep[-1] = True; st = [(0, len(pts) - 1)]
     while st:
-        a, b = st.pop(); ax, ay = pts[a]; bx, by = pts[b]; dx, dy = bx - ax, by - ay; L = (dx * dx + dy * dy) ** .5 or 1e-9; m, mi = 0, -1
+        a, b = st.pop(); ax, ay = pts[a]; bx, by = pts[b]; dx, dy = bx - ax, by - ay; L = (dx * dx + dy * dy) ** .5; m, mi = 0, -1
         for i in range(a + 1, b):
-            d = abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / L
+            d = abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / L if L > 1e-6 else ((pts[i][0] - ax) ** 2 + (pts[i][1] - ay) ** 2) ** .5   # closed ring: distance to the start
             if d > m: m, mi = d, i
         if m > eps and mi > 0: keep[mi] = True; st += [(a, mi), (mi, b)]
     return [p for p, k in zip(pts, keep) if k]
@@ -60,6 +60,7 @@ def ring(r, eps=0.02):
 def rings_of(g, eps=0.02):
     if not g: return []
     t, c = g.get("type"), g.get("coordinates") or []
+    if t == "GeometryCollection": return [r for x in g.get("geometries") or [] for r in rings_of(x, eps)]
     polys = [c] if t == "Polygon" else c if t == "MultiPolygon" else []
     return [x for p in polys for r in p for x in [ring(r, eps)] if x]
 
@@ -75,7 +76,7 @@ CAT_DN = {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 6}
 def outlook(day, kind):
     J = jget(f"{SPC}/products/{'exper/day4-8' if day >= 4 else 'outlook'}/day{day}{'prob' if day >= 4 else 'otlk_' + kind}.nolyr.geojson")
     F = J.get("features") or []
-    if F and day == 1 and kind == "cat": print("  SPC sample properties:", {k: v for k, v in F[0]["properties"].items() if k not in ("stroke", "fill")})
+    if F and day == 1 and kind == "cat": print("  SPC sample geometry:", (F[0].get("geometry") or {}).get("type"), [ (f.get("geometry") or {}).get("type") for f in F][:6])
     A, meta = [], {}
     for f in F:
         p = f.get("properties") or {}; lab = str(p.get("LABEL") or "").strip().upper(); R = rings_of(f.get("geometry"))
@@ -149,6 +150,7 @@ def mds():
         d = {"n": int(m.group(1)), "rings": rings_of(f.get("geometry"))}
         try: d.update(md_text(d["n"]))
         except Exception as e: ERRS.append(f"MD {d['n']} text: {e}")
+        if d.get("con") and not d.get("pct") and not re.search(r"severe|tornado|thunder|watch", d["con"], re.I): continue   # winter weather, heavy rain, snow squall MDs
         out.append(d)
     if J.get("features"): print("  MD sample properties:", {k: str(v)[:120] for k, v in J["features"][0]["properties"].items()})
     return out

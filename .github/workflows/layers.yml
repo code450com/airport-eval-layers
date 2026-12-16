@@ -53,6 +53,10 @@ jobs:
         continue-on-error: true
         run: if [ -f cari/dose.json ]; then cp cari/dose.json out/cari-dose.json; fi
 
+      - name: GPS interference (copied from the daily gps branch, made by gps.yml)
+        continue-on-error: true
+        run: curl -sSfL -o out/gps.json "https://raw.githubusercontent.com/${{ github.repository }}/gps/gps.json"
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

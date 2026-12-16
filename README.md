@@ -55,3 +55,14 @@ Runs before publishing; if it fails, the other layers still publish.
 - `wpcsnow.json`: the NWS Weather Prediction Center chance of more than 4, 8 and 12 in of snow for days 1-3, as polygons
   (ftp.wpc.ncep.noaa.gov/shapefiles/ww). The page's blended snow forecast uses it to set the low and high ends of its snow range.
   Issued Sep 15 - May 15; off season the file is empty.
+
+## GPS interference (gps.py, its own daily job: gps.yml)
+Runs at 03:10Z (and 09:10Z if the day wasn't posted yet) and writes `gps.json` to the `gps` branch; the hourly job above copies it
+into gh-pages each hour.
+- Observed: adsb.lol's daily whole-sky history (github.com/adsblol/globe_history_YYYY, Open Database License 1.0), about 3 GB a day,
+  read as a stream. For each 0.5° cell: aircraft seen airborne, and aircraft whose ADS-B navigation accuracy (NACp) was mostly under 8
+  there or that lost GPS (readsb gpsOkBefore), minus one. 7-day masks of days at 2% and 10% or more. Aircraft that report bad accuracy
+  everywhere all day are left out (their own equipment). Same method idea as GPSJam.org; the data is yesterday's, not live.
+- EASA: the "impacted FIRs in the last 7 / 30 days" tables on EASA's GNSS outages page (SIB 2022-02), with the spoofing flag.
+- The page blends these with U.S. GPS test NOTAMs (from the NOTAM database through the Worker's `/gps`) into one GPS level.
+  Run it by hand: Actions → GPS interference (daily) → Run workflow (force = 1 redoes the day).

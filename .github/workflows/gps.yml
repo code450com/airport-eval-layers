@@ -1,0 +1,48 @@
+name: GPS interference (daily)
+
+on:
+  schedule:
+    - cron: "10 3 * * *"   # 03:10Z, after adsb.lol posts yesterday's history (about 01:30Z)
+    - cron: "10 9 * * *"   # second try if the day wasn't up yet
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Redo the day even if it's done (1 = yes)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gps
+  cancel-in-progress: false
+
+jobs:
+  gps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install requests orjson
+
+      - name: Count where airplanes lost GPS yesterday (adsb.lol) and read EASA's FIR list
+        env:
+          GPS_FORCE: ${{ github.event.inputs.force }}
+        run: python3 gps.py
+
+      - name: Publish to the gps branch (the hourly layers job copies it to gh-pages)
+        run: |
+          cd out_gps
+          git init -q -b gps
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "GPS $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gps

@@ -57,6 +57,10 @@ jobs:
         continue-on-error: true
         run: curl -sSfL -o out/gps.json "https://raw.githubusercontent.com/${{ github.repository }}/gps/gps.json"
 
+      - name: Volcanic ash advisories, wildfire smoke (HRRR, satellite) and wildlife strike counts
+        continue-on-error: true
+        run: python3 hazards.py
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

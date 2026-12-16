@@ -1,0 +1,52 @@
+name: French eAIP aerodrome pages (each AIRAC)
+
+on:
+  schedule:
+    - cron: "20 4 * * *"   # daily 04:20Z; does the work only when a new AIRAC cycle is out
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Redo the cycle even if it's done (1 = yes)"
+        required: false
+        default: "0"
+      limit:
+        description: "Test run: stop after this many aerodromes (0 = all)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eaip
+  cancel-in-progress: false
+
+jobs:
+  eaip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install requests beautifulsoup4
+
+      - name: Read the SIA eAIP AD 2 pages (Licence Ouverte, credit SIA)
+        env:
+          EAIP_FORCE: ${{ github.event.inputs.force }}
+          EAIP_LIMIT: ${{ github.event.inputs.limit }}
+        run: python3 eaip.py
+
+      - name: Publish to the eaip branch (the hourly layers job copies it to gh-pages)
+        run: |
+          cd out_eaip
+          git init -q -b eaip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "eAIP $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" eaip

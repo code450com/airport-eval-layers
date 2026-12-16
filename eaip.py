@@ -37,7 +37,7 @@ def airacs(now):
     """AIRAC effective dates, newest first (28-day cycles from 2026-01-22)."""
     d0 = datetime(2026, 1, 22, tzinfo=timezone.utc)
     n = (now - d0).days // 28
-    return [d0 + timedelta(days=28 * k) for k in range(n, n - 4, -1)]
+    return [d0 + timedelta(days=28 * k) for k in range(n, n - 14, -1)]
 
 
 def get(url, tries=3):
@@ -219,9 +219,13 @@ def main():
         print(json.dumps({k: [v["n"], v["first"]] for k, v in pr.items()})); return
     apts, regs, n = {}, {}, 0
     for reg in REGIONS:
-        base = base_for(d, reg)
-        lst = ad_list(base)
-        regs[reg] = base
+        # overseas regions publish on their own cycles: take the newest copy on the site (up to a year back)
+        base, lst, rd = base_for(d, reg), [], d
+        for c in [x for x in airacs(now) if x <= d]:
+            base = base_for(c, reg); lst = ad_list(base); rd = c
+            if lst:
+                break
+        regs[reg] = [base, f"{rd:%Y-%m-%d}"] if lst else None
         print(reg, len(lst), "aerodromes", flush=True)
         if not lst:
             errs.append(f"{reg}: no AD 2 list")
@@ -242,9 +246,9 @@ def main():
                 errs.append(f"{icao}: {e}"); continue
             if not secs:
                 errs.append(f"{icao}: no sections parsed"); continue
-            apts[icao] = [reg, name]
+            apts[icao] = [reg, name, f"{rd:%Y-%m-%d}"]
             os.makedirs(f"{OUT}/ad", exist_ok=True)
-            json.dump({"airac": airac, "src": "SIA eAIP", "u": u, "n": name, "s": secs},
+            json.dump({"airac": f"{rd:%Y-%m-%d}", "src": "SIA eAIP", "u": u, "n": name, "s": secs},
                       open(f"{OUT}/ad/{icao}.json", "w"), ensure_ascii=False, separators=(",", ":"))
     if not apts:  # keep the last good copy on the branch
         open(f"{OUT}/.skip", "w").write("empty")

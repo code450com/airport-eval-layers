@@ -38,6 +38,25 @@ def prob_of(rec, fields):
     return None
 
 
+def cat_p(outlook, dn=None):
+    """WPC OUTLOOK text -> lowest chance of the category: Slight (10-39%) 10, Moderate (40-69%) 40, High (70%+) 70.
+    The page lifts the high end of its range at 30%+ and the low end at 60%+, so Moderate and High count, Slight doesn't."""
+    t = str(outlook or "").lower()
+    if "less than" in t:
+        return None
+    m = re.search(r"(\d+)\s*(?:-|%|percent)", t)
+    if m:
+        return int(m.group(1))
+    return {1: 10, 2: 40, 3: 70}.get(dn)
+
+
+def tms(v):
+    try:
+        return int(datetime.strptime(str(v)[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp() * 1000)
+    except ValueError:
+        return None
+
+
 def rings(shape):
     pts, parts = shape.points, list(shape.parts) + [len(shape.points)]
     out = []
@@ -89,9 +108,17 @@ def main():
             if ".shp" in mem and ".dbf" in mem:
                 sf = shapefile.Reader(shp=io.BytesIO(mem[".shp"]), shx=io.BytesIO(mem[".shx"]) if ".shx" in mem else None, dbf=io.BytesIO(mem[".dbf"]))
                 fields = [f[0] for f in sf.fields[1:]]
-                print("  fields:", fields, "first:", [list(r) for r in sf.records()[:3]])
                 for sr in sf.iterShapeRecords():
-                    p = prob_of(list(sr.record), fields)
+                    rec = dict(zip(fields, list(sr.record)))
+                    if "OUTLOOK" in rec:  # WPC uses categories, not a number
+                        p = cat_p(rec["OUTLOOK"], rec.get("dn"))
+                        if p is None:
+                            continue  # "Less than 10 percent"
+                        se = [tms(rec.get(k)) for k in ("START_TIME", "END_TIME")]
+                        if se[0] and se[1]:
+                            day["a"], day["b"] = se
+                    else:
+                        p = prob_of(list(sr.record), fields)
                     rr = rings(sr.shape)
                     if p is not None and rr:
                         polys.append({"p": round(p), "r": rr})

@@ -158,7 +158,10 @@ def easa():
             low = [c.lower() for c in cells]
             if hdr is None and any("spoof" in c for c in low):
                 hdr = low
+                log(f"EASA {nd}-day header:", cells)
                 continue
+            if len(L) < 3:
+                log(f"EASA {nd}-day row:", cells)
             # columns by header (rank, region, ICAO, name, spoofing, reported): the region can also be four letters ("ASIA")
             ii = next((i for i, c in enumerate(hdr or []) if "icao" in c), None)
             si = next((i for i, c in enumerate(hdr or []) if "spoof" in c), None)

@@ -37,6 +37,10 @@ jobs:
         continue-on-error: true
         run: python3 tropics.py
 
+      - name: Severe storms (SPC outlooks, watches, mesoscale discussions, storm reports; MRMS hail and lightning chance)
+        continue-on-error: true
+        run: python3 storms.py
+
       - name: Publish to the gh-pages branch (replaces the previous hour)
         run: |
           cd out

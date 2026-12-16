@@ -39,3 +39,13 @@ Runs after `upper.py`; if it fails, everything else still publishes.
   (tgftp.nws.noaa.gov), for the OVERWATER panel.
 - `manifest.json` gets `trop` and `seas` sections; problems are listed in `tropics.json` → `errs` and in the job log.
 Sources: NOAA NHC/CPHC/NWS and U.S. Navy/Air Force JTWC, public. Regional centers (JMA, BoM, Météo-France, IMD) are linked in the app, not copied.
+
+## Severe storms (storms.py, same job)
+
+- `storms.json`: inputs for the page's one blended storm forecast (one level, None to Severe, and one sentence):
+  SPC convective outlooks days 1 to 8 (categorical, tornado/wind/hail and severe probabilities), tornado and severe
+  thunderstorm watches (NWS GIS watch/warning service, county areas), SPC mesoscale discussions with the chance of a watch
+  and SPC's summary, SPC storm reports since 12Z, and NOAA MRMS 0.1° cells with hail in the last hour (MESH, inches) and
+  the chance of lightning in the next 30 minutes.
+- The page adds live NWS warning shapes itself, and fresher watches/MDs/reports from the Cloudflare helper's `/storm` when it has it.
+- `manifest.json` gets a `storms` section; problems are listed in `storms.json` → `errs` and in the job log.

@@ -105,6 +105,19 @@ def page_name(base, icao, menu_text=None):
     return f"{base}/eAIP/FR-AD-2.{icao}-fr-FR.html"
 
 
+OVR = {"PAC-P": ("NT",), "PAC-N": ("NW", "NL"), "CAR-SAM-NAM": ("TFF", "SOC", "SOO", "LFVP", "LFVM", "TFFJ", "TFFG"), "RUN": ("FM",)}
+OVR_KEY = {"PAC-P": ["NTAA", "NTTB"], "PAC-N": ["NWWW"], "CAR-SAM-NAM": ["TFFR", "TFFF", "SOCA"], "RUN": ["FMEE"]}
+
+
+def world_icaos():
+    """ICAO codes of the app's world airports (world.js, from OurAirports) to try in overseas regions."""
+    try:
+        t = requests.get("https://raw.githubusercontent.com/code450com/airport-eval/main/world.js", timeout=60, headers=UA).text
+        return set(re.findall(r'"([A-Z]{4})":\{"n"', t))
+    except Exception as e:
+        errs.append(f"world.js: {e}"); return set()
+
+
 def clean(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
@@ -218,13 +231,21 @@ def main():
         json.dump(pr, open(f"{OUT}/probe.json", "w"), ensure_ascii=False, indent=1)
         print(json.dumps({k: [v["n"], v["first"]] for k, v in pr.items()})); return
     apts, regs, n = {}, {}, 0
+    wl = world_icaos()
     for reg in REGIONS:
-        # overseas regions publish on their own cycles: take the newest copy on the site (up to a year back)
+        # overseas regions publish on their own cycles: take the newest copy on the site (up to a year back).
+        # Their menus aren't where France's is, so when no menu answers we try the AD 2 page of each known aerodrome.
         base, lst, rd = base_for(d, reg), [], d
+        cand = sorted(x for x in wl if x.startswith(OVR.get(reg, ("~",))))
         for c in [x for x in airacs(now) if x <= d]:
-            base = base_for(c, reg); lst = ad_list(base); rd = c
+            base = base_for(c, reg); rd = c
+            lst = ad_list(base) if reg == "FRANCE" or c == d else []
             if lst:
                 break
+            if reg != "FRANCE" and cand:
+                key = next((k for k in OVR_KEY.get(reg, []) if k in cand), cand[0])
+                if get(f"{base}/eAIP/FR-AD-2.{key}-fr-FR.html", tries=1):
+                    lst = cand; break
         regs[reg] = [base, f"{rd:%Y-%m-%d}"] if lst else None
         print(reg, len(lst), "aerodromes", flush=True)
         if not lst:
@@ -236,7 +257,9 @@ def main():
             t = get(u)
             time.sleep(0.4)
             if not t:
-                errs.append(f"{icao}: page not reached"); continue
+                if reg == "FRANCE":
+                    errs.append(f"{icao}: page not reached")
+                continue
             n += 1
             if n <= 2 or icao in ("LFPG", "LFMN", "NTTB", "TFFJ", "LFLB"):
                 open(f"{OUT}/raw/{icao}.html", "w").write(t)  # samples for checking the parser

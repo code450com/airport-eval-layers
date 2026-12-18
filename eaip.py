@@ -24,7 +24,7 @@ UA = {"User-Agent": "Code450-AirportEval-layers/1.0 (github.com/code450com/airpo
 OUT = os.environ.get("EAIP_OUT", "out_eaip")
 PREV = os.environ.get("EAIP_PREV", "https://raw.githubusercontent.com/code450com/airport-eval-layers/eaip/eaip.json")
 FORCE = os.environ.get("EAIP_FORCE") == "1"
-LIMIT = int(os.environ.get("EAIP_LIMIT", "0"))
+LIMIT = int(os.environ.get("EAIP_LIMIT") or "0")  # scheduled runs pass "" (no inputs)
 ROOT = "https://www.sia.aviation-civile.gouv.fr/media/dvd"
 REGIONS = ["FRANCE", "PAC-P", "PAC-N", "CAR-SAM-NAM", "RUN"]
 KEEP = {"2.2", "2.3", "2.4", "2.6", "2.7", "2.9", "2.10", "2.12", "2.13", "2.14", "2.20", "2.21", "2.22", "2.23"}

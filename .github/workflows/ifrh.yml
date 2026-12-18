@@ -1,0 +1,51 @@
+name: IFR High chart tiles (each enroute cycle)
+
+# FAA IFR Enroute High charts (GeoTIFF) cut to their neatlines and made into Web Mercator tiles for the
+# "IFR High" base map. See ifr_high.py. Publishes the "ifrh" branch (replaced each 56-day cycle).
+on:
+  schedule:
+    - cron: "40 5 * * *"   # daily 05:40Z; does the work only when a new enroute cycle is in effect
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Redo the cycle even if it's published (1 = yes)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ifrh
+  cancel-in-progress: false
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GDAL
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gdal-bin python3-gdal python3-numpy python3-pil python3-requests
+          gdalinfo --version
+
+      - name: Make the tiles
+        id: make
+        env:
+          IFRH_FORCE: ${{ github.event.inputs.force }}
+        run: /usr/bin/python3 ifr_high.py
+
+      - name: Publish to the ifrh branch (replaces the previous cycle)
+        if: steps.make.outputs.skip != '1'
+        run: |
+          cd out_ifrh
+          du -sh .
+          git init -q -b ifrh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "IFR High tiles, enroute cycle $(cat cycle.txt)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ifrh

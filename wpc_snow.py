@@ -16,9 +16,15 @@ UA = {"User-Agent": "Code450-AirportEval-layers/1.0 (aviation awareness tool)"}
 os.makedirs("out", exist_ok=True)
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(5 * (i + 1))
 
 
 def num(v):
@@ -101,7 +107,11 @@ def main():
         c0 = int(datetime.strptime(cy, "%Y%m%d%H").replace(tzinfo=timezone.utc).timestamp() * 1000)
         day = days.setdefault(d, {"n": d, "a": c0 + (d - 1) * 864e5, "b": c0 + d * 864e5, "t": {}})
         polys = []
-        raw = get(BASE + name)
+        try:
+            raw = get(BASE + name)
+        except Exception as e:  # one bad file (e.g. a 302 loop on the WPC server) must not lose the whole layer
+            print(name, "skipped:", repr(e)[:160])
+            raw = None
         if raw:
             with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
                 mem = {os.path.splitext(m.name)[1].lower(): tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}

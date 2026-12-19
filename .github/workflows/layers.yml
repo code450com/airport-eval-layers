@@ -53,6 +53,10 @@ jobs:
         continue-on-error: true
         run: python3 conflict.py
 
+      - name: U.S. State Department travel advisories (country levels 1-4 from travel.state.gov)
+        continue-on-error: true
+        run: python3 advisories.py
+
       - name: CARI-7 dose table (made monthly by cari.yml, copied as is)
         continue-on-error: true
         run: if [ -f cari/dose.json ]; then cp cari/dose.json out/cari-dose.json; fi

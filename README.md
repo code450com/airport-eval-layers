@@ -66,3 +66,10 @@ into gh-pages each hour.
 - EASA: the "impacted FIRs in the last 7 / 30 days" tables on EASA's GNSS outages page (SIB 2022-02), with the spoofing flag.
 - The page blends these with U.S. GPS test NOTAMs (from the NOTAM database through the Worker's `/gps`) into one GPS level.
   Run it by hand: Actions → GPS interference (daily) → Run workflow (force = 1 redoes the day).
+
+## Travel advisories (advisories.py, same job)
+- `advisories.json`: U.S. State Department travel advisory level (1-4) per country (ISO code), with the link to the full advisory on
+  travel.state.gov, the date State last changed it, and the previous level for 30 days after a change (for the app's chip and the
+  Watch List alert). Read from the travel.state.gov RSS feed, with the State Department's consular data API as a fallback; country names
+  matched with Natural Earth plus aliases (unmatched titles listed in `unk`). If both fail, the last file is kept with `err` set.
+- Kept separate from the aviation conflict zones (`conflict.json`, FAA/EASA). Public domain (U.S. government).

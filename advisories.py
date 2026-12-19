@@ -142,8 +142,9 @@ def ymd(s):
 
 def why(h):
     """First paragraph of the advisory, e.g. 'Exercise increased caution in Trinidad and Tobago due to crime and terrorism. Some areas have increased risk.'"""
-    m = re.search(r"^(.*?)</p>", h or "", re.S)
-    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m[1] if m else (h or "")[:400]))).strip()
+    P = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip() for x in re.split(r"</p>", h or "")[:4]]
+    P = [x for x in P if x and not re.match(r"(reissued|updated|this advisory)\b", x, re.I)]
+    t = P[0] if P else ""
     t = re.sub(r"\s+([.,])", r"\1", t)
     t = re.sub(r"\s*Read the entire Travel Advisory\.?", "", t, flags=re.I).strip()
     return t[:240]

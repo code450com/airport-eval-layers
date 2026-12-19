@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>travel.state.gov: Travel Advisories</title>
+    <link>https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html</link>
+    <description>As a first step in planning any trip abroad, check the Travel Advisories for your intended destination.</description>
+    <pubDate>Sat, 19 Dec 2026 12:06:02 GMT</pubDate>
+    <dc:date>2026-12-19T12:06:02Z</dc:date>
+    <item>
+      <title>Trinidad and Tobago - Level 2: Exercise Increased Caution</title>
+      <link>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.tto.html</link>
+      <pubDate>Fri, 18 Dec 2026</pubDate>
+      <description><![CDATA[Exercise increased caution<p>in&nbsp;<b>Trinidad and Tobago</b> due to <b>crime </b>and <b>terrorism</b>. Some areas have increased risk. Read the entire Travel Advisory.</p>
+<p>Violent crime in Trinidad and Tobago has dropped since 2024 due to the countryâs security efforts. Crime remains a challenge throughout the country, especially in the capital, Port of Spain. U.S. Embassy personnel are not allowed to travel to many parts of the capital city. Crime rates are lower in Tobago than in Trinidad.</p>
+<p><b>Do not travel for any reason to the areas in Port of Spain that are restricted for U.S. government employees.</b></p>
+<h5>U.S. government employee travel restrictions</h5>
+<p>Due to crime risks, U.S. government employees working in Trinidad and Tobago are not allowed to travel to the following areas in Port of Spain:</p>
+<ul>
+<li>At any time:<ul>
+<li>Beetham</li>
+<li>Besson Street</li>
+<li>The southern end of Charlotte Street between Oxford Street and Park Street (past the General Hospital)</li>
+<li>Cocorite</li>
+<li>Laventille</li>
+<li>Piccadilly Street</li>
+<li>Powder Magazine Road</li>
+<li>The interior of Queenâs Park Savannah</li>
+<li>Sea Lots</li>
+</ul>
+</li>
+<li>At night:<ul>
+<li>Downtown Port of Spain (exception is MovieTowne Mall)</li>
+<li>Fort George</li>
+<li>Port of Spain beaches</li>
+<li>Queenâs Park Savannah</li>
+</ul>
+</li>
+</ul>
+<p>U.S. citizens in Trinidad and Tobago are advised to take similar precautions.</p>
+<h5>Terrorism</h5>
+<p>There is risk of terrorist violence, including terrorist attacks and other activity in Trinidad and Tobago. Visit the U.S. Department of Stateâs <a href='https://www.state.gov/reports/country-reports-on-terrorism-2023/trinidad-and-tobago/' target='_blank'>Country Reports on Terrorism</a> to learn more.</p>
+<h5>Weather and natural disasters</h5>
+<p>Trinidad and Tobago is outside the main Atlantic hurricane belt and rarely experiences hurricanes. However, the islands can still experience tropical storms, landslides, mudslides, and earthquakes. Review our information on <a href='https://travel.state.gov/en/international-travel/travel-advisories/trinidad-and-tobago.html#weather'>Weather and Natural Disasters in Trinidad and Tobago</a>.</p>]]></description>
+      <category domain="Threat-Level">Level 2: Exercise Increased Caution</category>
+      <category domain="Country-Tag">TD</category>
+      <category domain="Keyword">advisory</category>
+      <guid>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.tto.html</guid>
+      <dc:identifier>TD,advisory</dc:identifier>
+    </item>
+    <item>
+      <title>Oman - Level 3: Reconsider Travel</title>
+      <link>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.omn.html</link>
+      <pubDate>Fri, 11 Dec 2026</pubDate>
+      <description><![CDATA[Reconsider travel<p>to <b>Oman </b>due to <b>risk of armed conflict</b> and <b>terrorism</b>. Some areas have increased risk. Read the entire Travel Advisory</p>
+<p><b>U.S. government employee travel restrictions</b></p>
+<p>Due to safety risks, U.S. government employees need special authorization to travel to Oman. Additional adjustments may be imposed on U.S. personnel and family members under Chief of Mission security responsibility due to evolving security issues.</p>
+<ul>
+<li>U.S. government employees working in Oman are not allowed to travel within 20 miles of the Yemen border due to safety risks.</li>
+<li>U.S. government employees working in Oman are not allowed to travel to Duqm city or Musandam province without special authorization due to safety risks.</li>
+</ul>
+<p><b>Armed conflict</b></p>
+<p>Iran has launched attacks targeting U.S. assets in both Bahrain and Kuwait, and Iranian-supported Houthis have engaged in hostilities against Saudi Arabia, including attacks on civilian airports and other critical infrastructure resulting in civilian casualties and severe travel disruptions. The hostilities have the potential to escalate rapidly.&nbsp;</p>
+<p>&nbsp;Americans in the Middle East should exercise heightened vigilance due to the increased threat of armed attacks by Iranian-supported Houthis and Iranian efforts to target U.S. government officials and facilities in the region. Be aware of potential alerts, flight cancellations, airspace closures, and travel disruptions.</p>
+<p>Americans traveling to or from the Middle East should monitor information about airport and airline operations and develop contingency plans in advance.&nbsp;</p>
+<p>Iran, the Houthis, and other groups supportive of Iran may target U.S. interests overseas or at locations associated with the United States and Americans throughout the world, including U.S. businesses and other institutions.&nbsp;</p>
+<p><span><b>Terrorism</b></span></p>
+<p>There is risk of terrorist violence, including terrorist attacks in Oman.&nbsp; Visit the U.S. Department of Stateâs <a href='https://www.state.gov/country-reports-on-terrorism/'>country reports on terrorism</a> to learn more.</p>
+<p><span>Terrorism is a concern in Oman.&nbsp; Attacks can oc

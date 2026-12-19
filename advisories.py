@@ -4,7 +4,7 @@ BORDER row, link to the full advisory, Watch List alert when a level changes). K
 
 Writes out/advisories.json:
   { made, src, n, err, unk: [titles not matched to a country],
-    c: { ISO2: { lv: 1-4, n: country name as State writes it, w: level words, u: travel.state.gov link, d: date State last changed it (YYYY-MM-DD),
+    c: { ISO2: { lv: 1-4, n: country name as State writes it, w: level words, y: State's one-line summary, u: travel.state.gov link, d: date State last changed it (YYYY-MM-DD),
                  was: previous level when the level changed in the last 30 days, at: when this job first saw the change, via: "CN" when covered by
                  another country's advisory (Hong Kong, Macau under China) } } }
 
@@ -48,10 +48,12 @@ ALIAS = {
     "papua new guinea": "PG", "solomon islands": "SB", "marshall islands": "MH", "united arab emirates": "AE", "saudi arabia": "SA", "bosnia and herzegovina": "BA",
     "antigua and barbuda": "AG", "trinidad and tobago": "TT", "heard island and mcdonald islands": "HM", "norfolk island": "NF", "christmas island": "CX",
     "wallis and futuna": "WF", "saint pierre and miquelon": "PM", "pitcairn islands": "PN", "saint helena": "SH", "tristan da cunha": "SH", "ascension": "SH",
-    "svalbard": "SJ", "jersey": "JE", "guernsey": "GG", "isle of man": "IM", "andorra": "AD", "monaco": "MC", "san marino": "SM", "liechtenstein": "LI",
+    "french saint martin": "MF", "cote divoire": "CI", "naoero": "NR", "nauru": "NR", "republic of congo": "CG", "svalbard": "SJ", "jersey": "JE", "guernsey": "GG", "isle of man": "IM", "andorra": "AD", "monaco": "MC", "san marino": "SM", "liechtenstein": "LI",
 }
 # a country advisory that also covers these places (State's China advisory covers Hong Kong and Macau; Israel's covers the West Bank and Gaza)
 COVERS = {"CN": ["HK", "MO"], "IL": ["PS"], "FR": [], "NL": []}
+# State's "French West Indies" advisory covers these (Saint Martin has its own)
+GROUPS = {"french west indies": ["GP", "MQ", "BL", "MF"]}
 WORDS = {1: "Exercise Normal Precautions", 2: "Exercise Increased Caution", 3: "Reconsider Travel", 4: "Do Not Travel"}
 
 
@@ -111,6 +113,8 @@ def place(title):
 def isos(pl, M):
     """Country codes a place name names: whole name first; else each part of 'A, B & C' / 'A and B' / 'A (B)'."""
     n = norm(pl)
+    if n in GROUPS:
+        return GROUPS[n], False
     if n in M:
         return [M[n]], True
     alt = norm(re.sub(r"\(.*?\)", "", pl))
@@ -128,8 +132,21 @@ def ymd(s):
         return parsedate_to_datetime(s).astimezone(timezone.utc).strftime("%Y-%m-%d")
     except Exception:
         pass
+    try:
+        return datetime.strptime(s.strip(), "%a, %d %b %Y").strftime("%Y-%m-%d")
+    except Exception:
+        pass
     m = re.search(r"(\d{4})-(\d{2})-(\d{2})", s)
     return f"{m[1]}-{m[2]}-{m[3]}" if m else ""
+
+
+def why(h):
+    """First paragraph of the advisory, e.g. 'Exercise increased caution in Trinidad and Tobago due to crime and terrorism. Some areas have increased risk.'"""
+    m = re.search(r"^(.*?)</p>", h or "", re.S)
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m[1] if m else (h or "")[:400]))).strip()
+    t = re.sub(r"\s+([.,])", r"\1", t)
+    t = re.sub(r"\s*Read the entire Travel Advisory\.?", "", t, flags=re.I).strip()
+    return t[:240]
 
 
 def from_rss():
@@ -141,7 +158,7 @@ def from_rss():
         g = lambda k: (it.findtext(k) or "").strip()
         cats = [(c.get("domain") or "", (c.text or "").strip()) for c in it.findall("category")]
         lv = level(g("title")) or next((level(t) for d, t in cats if "level" in d.lower() or "threat" in d.lower()), None)
-        R.append({"t": g("title"), "u": g("link"), "d": ymd(g("pubDate")), "lv": lv, "tag": [t for d, t in cats if "country" in d.lower()]})
+        R.append({"t": g("title"), "u": g("link"), "d": ymd(g("pubDate")), "lv": lv, "why": why(g("description")), "tag": [t for d, t in cats if "country" in d.lower()]})
     log("RSS items", len(R), "sample", R[:3])
     return R
 
@@ -198,6 +215,8 @@ def main():
             continue
         for i, iso in enumerate(L):
             o = {"lv": x["lv"], "n": pl, "w": WORDS[x["lv"]], "u": x["u"], "d": x["d"]}
+            if x.get("why"):
+                o["y"] = x["why"]
             if not whole and i:
                 o["via"] = L[0]
             old = C.get(iso)

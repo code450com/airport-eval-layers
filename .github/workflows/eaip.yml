@@ -14,9 +14,17 @@ on:
         required: false
         default: "0"
       probe:
-        description: "Only look for each region's aerodrome list, publish to the eaip-probe branch (1 = yes)"
+        description: "Only look for each region's aerodrome list, publish to the eaip-probe branch (1 = yes; 2 = fetch the urls below)"
         required: false
         default: "0"
+      urls:
+        description: "probe=2: start pages, separated by |"
+        required: false
+        default: ""
+      follow:
+        description: "probe=2: follow links whose URL matches this regex"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -44,7 +52,9 @@ jobs:
           EAIP_FORCE: ${{ github.event.inputs.force }}
           EAIP_LIMIT: ${{ github.event.inputs.limit }}
           EAIP_PROBE: ${{ github.event.inputs.probe }}
-        run: python3 eaip.py
+          PROBE_URLS: ${{ github.event.inputs.urls }}
+          PROBE_FOLLOW: ${{ github.event.inputs.follow }}
+        run: if [ "$EAIP_PROBE" = "2" ]; then python3 aip_probe.py; else python3 eaip.py; fi
 
       - name: Publish to the eaip branch (the hourly layers job copies it to gh-pages)
         run: |

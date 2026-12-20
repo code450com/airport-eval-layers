@@ -1,4 +1,12 @@
-"""French eAIP aerodrome pages (AD 2) for Code450 Airport Eval's sourced pilot brief.
+"""eAIP aerodrome pages (AD 2) for Code450 Airport Eval's sourced pilot brief: France (SIA), Estonia (EANS), Finland (Fintraffic ANS).
+
+Only states whose terms allow reuse are read (checked 2026-12-20):
+  France: Licence Ouverte / Open Licence (Etalab), credit SIA + AIRAC date.
+  Estonia: aim.eans.ee/en/copyright allows use for informative or operational purposes with the notice
+    "Copyright © by Estonian Air Navigation Services".
+  Finland: AIP GEN 0.1 §5 / ais.fi "about the website": "Aeronautical data is available for further refining and research
+    without a separate fee or agreement"; resale of the publications as such is not allowed. Credit Fintraffic ANS.
+
 
 Runs from .github/workflows/eaip.yml once a day; does the work only when a new AIRAC cycle is out (or EAIP_FORCE=1).
 Writes eaip.json to the "eaip" branch; the hourly layers job copies it into gh-pages, so the page reads
@@ -56,8 +64,11 @@ def get(url, tries=3):
     return None
 
 
-def base_for(d, reg):
-    tag = f"eAIP_{d.day:02d}_{MON[d.month - 1]}_{d.year}"
+def base_for(d, reg, tag_d=None):
+    """tag_d: the publication (dvd folder) date. Overseas regions sit in the current French folder under their own,
+    older AIRAC date (found 2026-12-20: eAIP_26_NOV_2026/PAC-P/AIRAC-2026-10-29, CAR-SAM-NAM/AIRAC-2026-10-01)."""
+    t = tag_d or d
+    tag = f"eAIP_{t.day:02d}_{MON[t.month - 1]}_{t.year}"
     return f"{ROOT}/{tag}/{reg}/AIRAC-{d:%Y-%m-%d}/html"
 
 
@@ -146,8 +157,31 @@ def en_of(td):
     return txt(td)
 
 
-def parse(html):
-    """Return (name, [[num, title, rows]]) from one AD 2 page. Rows are the English side of the bilingual page."""
+def h5_rows(box):
+    """2.20-2.23 written as numbered sub-headings (h5) with paragraphs (Estonia): one row per sub-heading, "N Title\ntext"."""
+    rows = []
+    for h5 in box.find_all("h5", class_="Title"):
+        nb = h5.find(class_="Numbering")
+        n_ = clean(nb.get_text(" ")) if nb else ""
+        if nb:
+            nb.extract()
+        t_ = clean(h5.get_text(" "))
+        par = h5.parent
+        h5.extract()
+        for tr in par.find_all("tr"):
+            tr.append("\ue000")
+        for td in par.find_all(["td", "th"]):
+            td.insert_after(" | ")
+        body = "\n".join(re.sub(r"^(\s*\|\s*)+|(\s*\|\s*)+$", "", x).strip() for x in txt(par).split("\n"))
+        body = "\n".join(x for x in body.split("\n") if x and x != "|")
+        if body:
+            rows.append((f"{n_} {t_}".strip() + "\n" + body)[:1500])
+    return rows
+
+
+def parse(html, style="fr"):
+    """Return (name, [[num, title, rows]]) from one AD 2 page. Rows are the English side of the bilingual page.
+    style "ee" = English-only Eurocontrol pages (Estonia): rows [n, label, value], 2.20-2.23 as h5 sub-headings."""
     soup = BeautifulSoup(html, "html.parser")
     for x in soup(["script", "style", "del"]):  # <del> = text taken out this cycle
         x.decompose()
@@ -181,6 +215,11 @@ def parse(html):
                 if not val or val in ("NIL", "-"):
                     continue
                 row = f"{lab}: {val}" if lab else val
+            elif style != "fr" and len(tds) == 3 and re.fullmatch(r"\d{1,2}", clean(tds[0].get_text(" "))):
+                lab, val = txt(tds[1]).replace("\n", " / "), txt(tds[2])
+                if not val or val in ("NIL", "-", "Not applicable"):
+                    continue
+                row = f"{lab}: {val}"
             elif len(tds) == 5 and not txt(tds[2]):
                 # 2.20+ style: [n fr, text fr, gap, n en, text en]
                 n_, t_ = txt(tds[3]), txt(tds[4]) or txt(tds[1])
@@ -191,7 +230,11 @@ def parse(html):
             row = row.strip()[:900]
             if row and row not in rows:
                 rows.append(row)
-        title = re.sub(r"^AD 2 [A-Z]{4}\.AD 2\.\d+\s*", "", title)
+        title = re.sub(r"^(?:AD 2 )?[A-Z]{4}[ .]AD 2\.\d+\s*", "", title)
+        if style != "fr" and num in ("2.20", "2.21", "2.22", "2.23") and box.find("h5", class_="Title"):
+            hr = h5_rows(box)
+            if hr:
+                out.append([num, title, hr]); continue
         if num in ("2.20", "2.21", "2.22", "2.23"):  # numbered paragraphs: join each heading with its text
             g = []
             for r in rows:
@@ -203,6 +246,181 @@ def parse(html):
         if rows:
             out.append([num, title, rows])
     return name, out
+
+
+# ---------- Estonia (EANS) and Finland (Fintraffic ANS) ----------
+SRCS = {
+    "FR": {"src": "SIA eAIP", "who": "French eAIP (SIA, AIRAC {d}, Licence Ouverte)", "lic": "Licence Ouverte / Open Licence (Etalab), credit SIA"},
+    "EE": {"src": "EANS eAIP", "who": "Estonian eAIP (Estonian Air Navigation Services, AIRAC {d}). Copyright © by Estonian Air Navigation Services",
+           "lic": "Informative or operational use with the notice “Copyright © by Estonian Air Navigation Services” (aim.eans.ee/en/copyright)"},
+    "EF": {"src": "Fintraffic eAIP", "who": "Finnish eAIP (Fintraffic ANS, AIRAC {d}), which Fintraffic lets anyone refine without a fee or agreement",
+           "lic": "Fintraffic ANS: aeronautical data free for further refining without a separate fee or agreement; no resale of the publications as such (AIP GEN 0.1 §5)"},
+}
+
+
+def save_ad(icao, reg, name, airac, u, secs, apts):
+    sc = SRCS["FR" if reg in REGIONS else reg]
+    apts[icao] = [reg, name, airac]
+    os.makedirs(f"{OUT}/ad", exist_ok=True)
+    json.dump({"airac": airac, "src": sc["src"], "who": sc["who"].replace("{d}", airac), "u": u, "n": name, "s": secs},
+              open(f"{OUT}/ad/{icao}.json", "w"), ensure_ascii=False, separators=(",", ":"))
+
+
+def run_estonia(apts, regs):
+    """eaip.eans.ee/ redirects to the cycle in force (…/2026-11-26/html/); English-only Eurocontrol pages."""
+    try:
+        r = S.get("https://eaip.eans.ee/", timeout=60)
+        m = re.search(r"/(\d{4}-\d{2}-\d{2})/html/?", r.url)
+    except requests.RequestException as e:
+        errs.append(f"EE: {e}"); return 0
+    if not m:
+        errs.append(f"EE: no cycle in {r.url}"); return 0
+    airac, base = m.group(1), f"https://eaip.eans.ee/{m.group(1)}/html"
+    menu = get(f"{base}/eAIP/EE-menu-en-GB.html") or ""
+    lst = sorted(set(re.findall(r"EE-AD-2\.([A-Z]{4})-en-GB\.html", menu)))
+    regs["EE"] = [base, airac] if lst else None
+    print("EE", len(lst), "aerodromes", flush=True)
+    if not lst:
+        errs.append("EE: no AD 2 list"); return 0
+    n = 0
+    for icao in lst:
+        u = f"{base}/eAIP/EE-AD-2.{icao}-en-GB.html"
+        t = get(u); time.sleep(0.4)
+        if not t:
+            errs.append(f"{icao}: page not reached"); continue
+        try:
+            name, secs = parse(t, "ee")
+        except Exception as e:
+            errs.append(f"{icao}: {e}"); continue
+        if not secs:
+            errs.append(f"{icao}: no sections parsed"); continue
+        name = re.sub(rf"^{icao}\s*[—–-]\s*", "", name)
+        save_ad(icao, "EE", name, airac, u, secs, apts); n += 1
+        if icao in ("EETN", "EEKE"):
+            open(f"{OUT}/raw/{icao}.html", "w").write(t)
+    return n
+
+
+FI = "https://www.ais.fi/eaip/currently_effective"
+
+
+def fi_cell(td):
+    return txt(td).strip()
+
+
+def parse_fi(html, icao):
+    """Finnish eAIP (IDS AIRNAV pages): sections start at <a id="AD2.N_TITLE">; label rows come in pairs, ROWn (number,
+    Finnish label, value) + ROWnbis (blank, English label); 2.20-2.23 are div.sect1 numbered paragraphs."""
+    pos, seen_ = [], set()
+    for m in re.finditer(r'id="AD2\.(\d+)_TITLE(?:_RIGHT)?"', html):
+        if m.group(1) not in seen_:
+            seen_.add(m.group(1)); pos.append((m.start(), m.group(1)))
+    out = []
+    for i, (p_, n_) in enumerate(pos):
+        num = "2." + n_
+        if num not in KEEP:
+            continue
+        chunk = html[html.rfind("<", 0, p_):pos[i + 1][0] if i + 1 < len(pos) else len(html)]
+        soup = BeautifulSoup(chunk, "html.parser")
+        for x in soup(["script", "style", "del"]):
+            x.decompose()
+        m = re.search(rf"{icao}\s+AD\s+2\.{n_}\s+([^\n]+)", soup.get_text("\n"))
+        title = clean(m.group(1)) if m else ""
+        rows = []
+        if num in ("2.20", "2.21", "2.22", "2.23") and soup.find(class_="sect1"):
+            for sec in soup.find_all(class_="sect1"):
+                h = sec.find(["h2", "h3"])
+                head = clean(h.get_text(" ")) if h else ""
+                tp = sec.find(class_="titlepage")
+                if tp:
+                    tp.extract()
+                for tr in sec.find_all("tr"):
+                    tr.append("\ue000")
+                for td in sec.find_all(["td", "th"]):
+                    td.insert_after(" | ")
+                body = "\n".join(re.sub(r"^(\s*\|\s*)+|(\s*\|\s*)+$", "", x).strip() for x in txt(sec).split("\n"))
+                body = "\n".join(x for x in body.split("\n") if x and x != "|" and not re.fullmatch(r"[\d |]+", x))
+                if head or body:
+                    rows.append((head + "\n" + body).strip()[:1500])
+        else:
+            prev = None  # (cells, Finnish label, value, sure): a numbered row waiting for its English label row
+
+            def flush(pv, lab=None):
+                if not pv:
+                    return
+                cells, fi, val, sure = pv
+                if lab is None and not sure:  # no label row came: a plain table row (e.g. runway 15 in 2.12)
+                    row = " | ".join(c for c in cells if c)
+                    if row and row not in rows and not re.fullmatch(r"\d{1,2} \| [^|]+ \| (NIL|-)", row):
+                        rows.append(row[:900])
+                    return
+                if val and val not in ("NIL", "-"):
+                    rows.append(f"{(lab or fi).replace(chr(10), ' / ')}: {val}"[:900])
+            for tr in soup.find_all("tr"):
+                if tr.find("tr") is not None:
+                    continue
+                tds = tr.find_all(["td", "th"], recursive=False)
+                cells = [fi_cell(td) for td in tds]
+                ne = [c for c in cells if c]
+                tid = tr.get("id") or ""
+                if not ne or all(re.fullmatch(r"\d{1,2}", c) for c in ne):  # empty or column numbers 1 | 2 | 3
+                    continue
+                if prev and (re.search(r"_?bis$", tid) or (len(ne) == 1 and (len(cells) <= 2 or not cells[0])
+                                                           and (prev[3] or re.search(r"[a-z]", ne[0])))):
+                    flush(prev, ne[-1]); prev = None  # English label of the row above
+                    continue
+                if len(cells) >= 3 and (re.search(r"_ROW\d+$", tid) or re.fullmatch(r"\d{1,2}", cells[0])):
+                    flush(prev)
+                    prev = (cells, cells[1], "\n".join(c for c in cells[2:] if c), bool(re.search(r"_ROW\d+$", tid)))
+                    continue
+                flush(prev); prev = None
+                row = " | ".join(ne)
+                if re.search(rf"{icao}\s+AD\s+2\.\d+", row) or re.fullmatch(r"\d{1,2} \| [^|]+ \| (NIL|-)", row):
+                    continue
+                if row not in rows:
+                    rows.append(row[:900])
+            flush(prev)
+        if rows:
+            out.append([num, title, rows])
+    return out
+
+
+def run_finland(apts, regs):
+    menu = get(f"{FI}/eAIP/menu.html") or ""
+    com = get(f"{FI}/commands.html") or ""
+    m = re.search(r"(\d{4})[_-](\d{2})[_-](\d{2})", com) or re.search(r"(\d{2}) ([A-Z]{3}) (\d{4})", com)
+    airac = ""
+    if m and len(m.group(1)) == 4:
+        airac = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    elif m:
+        airac = f"{m.group(3)}-{MON.index(m.group(2)) + 1:02d}-{m.group(1)}"
+    pages = {}
+    for f_, icao, nm in re.findall(r"(EF-AD\s+2\s+(EF[A-Z]{2}) - ([^'\"<>]{1,60}?) 1-en-GB\.html)", menu):
+        pages.setdefault(icao, (f_, nm.strip()))
+    regs["EF"] = [FI, airac] if pages else None
+    print("EF", len(pages), "aerodromes, AIRAC", airac or "?", flush=True)
+    if not pages:
+        errs.append("EF: no AD 2 list"); return 0
+    if not airac:
+        errs.append("EF: AIRAC date not found on commands.html")
+    n = 0
+    for icao, (f_, nm) in sorted(pages.items()):
+        if LIMIT and n >= LIMIT:
+            break
+        u = f"{FI}/eAIP/{f_}"
+        t = get(u); time.sleep(0.4)
+        if not t:
+            errs.append(f"{icao}: page not reached"); continue
+        try:
+            secs = parse_fi(t, icao)
+        except Exception as e:
+            errs.append(f"{icao}: {e}"); continue
+        if not secs:
+            errs.append(f"{icao}: no sections parsed"); continue
+        save_ad(icao, "EF", nm.title(), airac, requests.utils.requote_uri(u), secs, apts); n += 1
+        if icao in ("EFHK", "EFKT", "EFRO"):
+            open(f"{OUT}/raw/{icao}.html", "w").write(t)
+    return n
 
 
 def main():
@@ -220,7 +438,7 @@ def main():
         open(f"{OUT}/.skip", "w").write("none")
         print("\n".join(errs)); return
     airac = f"{d:%Y-%m-%d}"
-    if prev and prev.get("airac") == airac and prev.get("apts") and not FORCE:
+    if prev and prev.get("airac") == airac and prev.get("apts") and not FORCE and all(k in (prev.get("regions") or {}) for k in ("EE", "EF")):
         print("eAIP", airac, "already done:", len(prev["apts"]), "aerodromes")
         open(f"{OUT}/.skip", "w").write(airac)
         return
@@ -250,6 +468,14 @@ def main():
             lst = ad_list(base) if reg == "FRANCE" or c == d else []
             if lst:
                 break
+            if reg != "FRANCE":
+                b2 = base_for(c, reg, d)  # current folder, region's own AIRAC
+                if get(f"{b2}/index-fr-FR.html", tries=1):
+                    base, lst = b2, ad_list(b2)
+                    if not lst and cand:
+                        lst = cand
+                    if lst:
+                        break
             if reg != "FRANCE" and cand:
                 key = next((k for k in OVR_KEY.get(reg, []) if k in cand), cand[0])
                 if get(f"{base}/eAIP/FR-AD-2.{key}-fr-FR.html", tries=1):
@@ -277,15 +503,17 @@ def main():
                 errs.append(f"{icao}: {e}"); continue
             if not secs:
                 errs.append(f"{icao}: no sections parsed"); continue
-            apts[icao] = [reg, name, f"{rd:%Y-%m-%d}"]
-            os.makedirs(f"{OUT}/ad", exist_ok=True)
-            json.dump({"airac": f"{rd:%Y-%m-%d}", "src": "SIA eAIP", "u": u, "n": name, "s": secs},
-                      open(f"{OUT}/ad/{icao}.json", "w"), ensure_ascii=False, separators=(",", ":"))
+            save_ad(icao, reg, name, f"{rd:%Y-%m-%d}", u, secs, apts)
+    for nm_, fn in (("EE", run_estonia), ("EF", run_finland)):
+        try:
+            fn(apts, regs)
+        except Exception as e:
+            errs.append(f"{nm_}: {e}"); regs.setdefault(nm_, None)
     if not apts:  # keep the last good copy on the branch
         open(f"{OUT}/.skip", "w").write("empty")
         print("no aerodromes read; keeping the last copy"); print("\n".join(errs[:20])); return
-    doc = {"made": now.isoformat(timespec="seconds"), "airac": airac, "src": "SIA eAIP",
-           "lic": "Licence Ouverte / Open Licence (Etalab), credit SIA", "regions": regs, "errs": errs[:200], "apts": apts}
+    doc = {"made": now.isoformat(timespec="seconds"), "airac": airac, "src": "SIA eAIP, EANS eAIP, Fintraffic eAIP",
+           "lic": "Licence Ouverte / Open Licence (Etalab), credit SIA", "srcs": SRCS, "regions": regs, "errs": errs[:200], "apts": apts}
     json.dump(doc, open(f"{OUT}/eaip.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("eAIP", airac, len(apts), "aerodromes,", len(errs), "problems", flush=True)
     for e in errs[:20]:

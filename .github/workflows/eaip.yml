@@ -1,4 +1,4 @@
-name: French eAIP aerodrome pages (each AIRAC)
+name: eAIP aerodrome pages, France, Estonia, Finland (each AIRAC)
 
 on:
   schedule:
@@ -47,7 +47,7 @@ jobs:
       - name: Install
         run: pip install requests beautifulsoup4
 
-      - name: Read the SIA eAIP AD 2 pages (Licence Ouverte, credit SIA)
+      - name: Read the eAIP AD 2 pages (France SIA, Estonia EANS, Finland Fintraffic)
         env:
           EAIP_FORCE: ${{ github.event.inputs.force }}
           EAIP_LIMIT: ${{ github.event.inputs.limit }}

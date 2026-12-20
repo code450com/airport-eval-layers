@@ -251,9 +251,9 @@ def parse(html, style="fr"):
 # ---------- Estonia (EANS) and Finland (Fintraffic ANS) ----------
 SRCS = {
     "FR": {"src": "SIA eAIP", "who": "French eAIP (SIA, AIRAC {d}, Licence Ouverte)", "lic": "Licence Ouverte / Open Licence (Etalab), credit SIA"},
-    "EE": {"src": "EANS eAIP", "who": "Estonian eAIP (Estonian Air Navigation Services, AIRAC {d}). Copyright © by Estonian Air Navigation Services",
+    "EE": {"src": "EANS eAIP", "who": "Estonian eAIP (Estonian Air Navigation Services, AIRAC {d})", "note": "Copyright © by Estonian Air Navigation Services.",
            "lic": "Informative or operational use with the notice “Copyright © by Estonian Air Navigation Services” (aim.eans.ee/en/copyright)"},
-    "EF": {"src": "Fintraffic eAIP", "who": "Finnish eAIP (Fintraffic ANS, AIRAC {d}), which Fintraffic lets anyone refine without a fee or agreement",
+    "EF": {"src": "Fintraffic eAIP", "who": "Finnish eAIP (Fintraffic ANS, AIRAC {d}); where the page gives Finnish and English, both are kept",
            "lic": "Fintraffic ANS: aeronautical data free for further refining without a separate fee or agreement; no resale of the publications as such (AIP GEN 0.1 §5)"},
 }
 
@@ -262,7 +262,7 @@ def save_ad(icao, reg, name, airac, u, secs, apts):
     sc = SRCS["FR" if reg in REGIONS else reg]
     apts[icao] = [reg, name, airac]
     os.makedirs(f"{OUT}/ad", exist_ok=True)
-    json.dump({"airac": airac, "src": sc["src"], "who": sc["who"].replace("{d}", airac), "u": u, "n": name, "s": secs},
+    json.dump({"airac": airac, "src": sc["src"], "who": sc["who"].replace("{d}", airac), "note": sc.get("note", ""), "u": u, "n": name, "s": secs},
               open(f"{OUT}/ad/{icao}.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
 

@@ -175,7 +175,7 @@ def h5_rows(box):
         body = "\n".join(re.sub(r"^(\s*\|\s*)+|(\s*\|\s*)+$", "", x).strip() for x in txt(par).split("\n"))
         body = "\n".join(x for x in body.split("\n") if x and x != "|")
         if body:
-            rows.append((f"{n_} {t_}".strip() + "\n" + body)[:1500])
+            rows.append((f"{n_} {t_}".strip() + "\n" + body)[:3000])
     return rows
 
 
@@ -340,8 +340,11 @@ def parse_fi(html, icao):
                     td.insert_after(" | ")
                 body = "\n".join(re.sub(r"^(\s*\|\s*)+|(\s*\|\s*)+$", "", x).strip() for x in txt(sec).split("\n"))
                 body = "\n".join(x for x in body.split("\n") if x and x != "|" and not re.fullmatch(r"[\d |]+", x))
-                if head or body:
-                    rows.append((head + "\n" + body).strip()[:1500])
+                if head or not rows:  # a numbered heading starts a paragraph; EFHK puts each text block in its own sect1 after it
+                    if head or body:
+                        rows.append((head + "\n" + body).strip()[:3000])
+                elif body:
+                    rows[-1] = (rows[-1] + "\n" + body)[:3000]
         else:
             prev = None  # (cells, Finnish label, value, sure): a numbered row waiting for its English label row
 
@@ -387,13 +390,10 @@ def parse_fi(html, icao):
 
 def run_finland(apts, regs):
     menu = get(f"{FI}/eAIP/menu.html") or ""
-    com = get(f"{FI}/commands.html") or ""
-    m = re.search(r"(\d{4})[_-](\d{2})[_-](\d{2})", com) or re.search(r"(\d{2}) ([A-Z]{3}) (\d{4})", com)
-    airac = ""
-    if m and len(m.group(1)) == 4:
-        airac = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
-    elif m:
-        airac = f"{m.group(3)}-{MON.index(m.group(2)) + 1:02d}-{m.group(1)}"
+    lst_ = get("https://www.ais.fi/eaip/") or ""  # folders like 006-2026_2026_11_26 (amendment, effective date)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ds = sorted({f"{a}-{b}-{c}" for a, b, c in re.findall(r"_(\d{4})_(\d{2})_(\d{2})", lst_)})
+    airac = max([d for d in ds if d <= today], default="")
     pages = {}
     for f_, icao, nm in re.findall(r"(EF-AD\s+2\s+(EF[A-Z]{2}) - ([^'\"<>]{1,60}?) 1-en-GB\.html)", menu):
         pages.setdefault(icao, (f_, nm.strip()))
@@ -402,7 +402,7 @@ def run_finland(apts, regs):
     if not pages:
         errs.append("EF: no AD 2 list"); return 0
     if not airac:
-        errs.append("EF: AIRAC date not found on commands.html")
+        errs.append("EF: effective date not found on ais.fi/eaip/")
     n = 0
     for icao, (f_, nm) in sorted(pages.items()):
         if LIMIT and n >= LIMIT:

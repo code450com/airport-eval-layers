@@ -22,7 +22,7 @@ def main():
         seen.add(u)
         try:
             r = S.get(u, timeout=40)
-            t = r.content[:200000].decode(r.encoding or "utf-8", "replace") if r.content else ""
+            t = r.content[:int(os.environ.get("PROBE_CAP") or "200000")].decode(r.encoding or "utf-8", "replace") if r.content else ""
             log.append([u, r.status_code, r.url, len(r.content), r.headers.get("Content-Type")])
         except Exception as e:
             log.append([u, str(e)]); continue

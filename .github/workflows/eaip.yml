@@ -54,6 +54,7 @@ jobs:
           EAIP_PROBE: ${{ github.event.inputs.probe }}
           PROBE_URLS: ${{ github.event.inputs.urls }}
           PROBE_FOLLOW: ${{ github.event.inputs.follow }}
+          PROBE_CAP: "12000000"
         run: if [ "$EAIP_PROBE" = "2" ]; then python3 aip_probe.py; else python3 eaip.py; fi
 
       - name: Publish to the eaip branch (the hourly layers job copies it to gh-pages)

@@ -1,0 +1,40 @@
+name: Radar summary (every 10 minutes)
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rsum
+  cancel-in-progress: true
+
+jobs:
+  rsum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install numpy pygrib scipy pillow opencv-python-headless
+
+      - name: Radar echoes, echo tops and storm movement (NOAA MRMS)
+        run: python3 rsum.py
+
+      - name: Publish to the rsum branch (the page reads it through raw.githubusercontent.com)
+        run: |
+          cd out_rsum
+          git init -q -b rsum
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Radar summary $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" rsum

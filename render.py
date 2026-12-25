@@ -21,10 +21,11 @@ PROD = {
     "ice": {"file": "ifi", "hours": [1, 2, 3, 4, 6, 9, 12], "match": ("ICSEV", "ICESEV", "ICE SEV"), "param": [(0, 19, 37)],
             "levels": list(range(1000, 30001, 2000)), "half": 1000,
             "bands": [("SFC–FL060", 0, 6000), ("FL060–120", 6000, 12000), ("FL120–180", 12000, 18000), ("FL180–300", 18000, 30001)]},
-    "turb": {"file": "gtg", "hours": [1, 3, 6], "match": ("EDPARM", "EDR"), "param": [(0, 19, 30)],
-             "levels": list(range(3000, 45001, 3000)), "half": 1500,
+    "turb": {"file": "gtg", "hours": [1, 3, 6], "extra": [9, 12, 15, 18], "match": ("EDPARM", "EDR"), "param": [(0, 19, 30)],
+             # GTG reaches 50,000 ft (51 levels). 51000 is the 49,500-52,500 ft band, which holds only the 50,000 ft level (the app labels FL510 "from FL500").
+             "levels": list(range(3000, 48001, 3000)) + [51000], "half": 1500,
              "bands": [("SFC–FL100", 0, 10000), ("FL100–180", 10000, 18000), ("FL180–240", 18000, 24000), ("FL240–300", 24000, 30000),
-                       ("FL300–360", 30000, 36000), ("FL360–450", 36000, 45001)]},
+                       ("FL300–360", 30000, 36000), ("FL360–500", 36000, 50001)]},
 }
 
 def get(url, rng=None, tries=4):
@@ -56,6 +57,10 @@ def find_cycle():
             for k, P in PROD.items():
                 want[k] = {f: files.get(f"dafs.t{hh}z.{P['file']}.3km.conus.f{f:03d}.grib2") for f in P["hours"]}
             if all(all(v.values()) for v in want.values()):
+                for k, P in PROD.items():                       # later hours (smooth ride finder) only when NOAA has posted them
+                    for f in P.get("extra", []):
+                        u = files.get(f"dafs.t{hh}z.{P['file']}.3km.conus.f{f:03d}.grib2")
+                        if u: want[k][f] = u
                 return d[5:], hh, want
     raise SystemExit("no complete DAFS cycle found")
 
@@ -142,7 +147,7 @@ def main():
            "bounds": [[BOUNDS[0], BOUNDS[1]], [BOUNDS[2], BOUNDS[3]]], "source": "NOAA/NCEP DAFS v1.0 (IFI icing, GTG turbulence)"}
     for k, P in PROD.items():
         man[k] = {"bands": [b[0] for b in P["bands"]], "lims": [[b[1], b[2]] for b in P["bands"]], "levels": P["levels"], "hours": []}
-        for f in P["hours"]:
+        for f in sorted(want[k]):
             url = want[k][f]
             print(k, f"f{f:03d}", url)
             blob, nrec = fetch_grib(url, P["match"])

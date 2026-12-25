@@ -64,8 +64,8 @@ def find_cycle():
                 return d[5:], hh, want
     raise SystemExit("no complete DAFS cycle found")
 
-def fetch_grib(url, match):
-    """Only the messages we need, using the .idx byte ranges when NOMADS has them; else the whole file."""
+def fetch_grib(url, match, whole=True):
+    """Only the messages we need, using the .idx byte ranges when NOMADS has them; else the whole file (unless whole=False)."""
     try:
         idx = get(url + ".idx").decode().strip().splitlines()
         rows = [(int(l.split(":")[1]), l) for l in idx]
@@ -75,8 +75,10 @@ def fetch_grib(url, match):
                 end = rows[i + 1][0] - 1 if i + 1 < len(rows) else None
                 parts.append(get(url, (off, end)))
         if parts: return b"".join(parts), len(parts)
+        if not whole: raise RuntimeError("idx had no matching records")
         print("  idx had no matching records; downloading the whole file")
     except Exception as e:
+        if not whole: raise RuntimeError("no idx yet")
         print("  no idx (" + str(e)[:60] + "); downloading the whole file")
     return get(url), None
 
@@ -150,7 +152,12 @@ def main():
         for f in sorted(want[k]):
             url = want[k][f]
             print(k, f"f{f:03d}", url)
-            blob, nrec = fetch_grib(url, P["match"])
+            if f in P.get("extra", []):                          # later hours are a bonus: skip them if NOMADS isn't ready or pushes back (302 rate limit)
+                try: blob, nrec = fetch_grib(url, P["match"], whole=False)
+                except Exception as e:
+                    print("  skipped (" + str(e)[:60] + ")"); continue
+            else:
+                blob, nrec = fetch_grib(url, P["match"])
             tmp = os.path.join(OUT, "_tmp.grib2"); open(tmp, "wb").write(blob)
             LV = {}                                              # ft -> (fine array, merc array), max of all matching messages
             seen = set()

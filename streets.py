@@ -69,7 +69,14 @@ NAMED = set("mtpser")  # road classes whose names are kept
 
 
 def load_js(url):
-    s = urllib.request.urlopen(url, timeout=120).read().decode("utf-8")
+    for att in range(6):
+        try:
+            s = urllib.request.urlopen(url, timeout=120).read().decode("utf-8")
+            break
+        except Exception as e:
+            print("retry", url, e); time.sleep(15 * (att + 1))
+    else:
+        raise SystemExit("could not read " + url)
     return json.loads(s[s.index("=") + 1:].rstrip().rstrip(";"))
 
 

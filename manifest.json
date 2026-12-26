@@ -1,0 +1,434 @@
+{
+ "made": "2026-12-26T17:07+00:00",
+ "cycle": "20261226 15Z",
+ "bounds": [
+  [
+   20.0,
+   -135.0
+  ],
+  [
+   55.0,
+   -60.0
+  ]
+ ],
+ "source": "NOAA/NCEP DAFS v1.0 (IFI icing, GTG turbulence)",
+ "ice": {
+  "bands": [
+   "SFC\u2013FL060",
+   "FL060\u2013120",
+   "FL120\u2013180",
+   "FL180\u2013300"
+  ],
+  "lims": [
+   [
+    0,
+    6000
+   ],
+   [
+    6000,
+    12000
+   ],
+   [
+    12000,
+    18000
+   ],
+   [
+    18000,
+    30001
+   ]
+  ],
+  "levels": [
+   1000,
+   3000,
+   5000,
+   7000,
+   9000,
+   11000,
+   13000,
+   15000,
+   17000,
+   19000,
+   21000,
+   23000,
+   25000,
+   27000,
+   29000
+  ],
+  "hours": [
+   {
+    "f": 1,
+    "valid": "2026-12-26T16:00:00Z",
+    "files": [
+     "ice_f001_0.png",
+     "ice_f001_1.png",
+     "ice_f001_2.png",
+     "ice_f001_3.png"
+    ],
+    "grid": "ice_f001.json"
+   },
+   {
+    "f": 2,
+    "valid": "2026-12-26T17:00:00Z",
+    "files": [
+     "ice_f002_0.png",
+     "ice_f002_1.png",
+     "ice_f002_2.png",
+     "ice_f002_3.png"
+    ],
+    "grid": "ice_f002.json"
+   },
+   {
+    "f": 3,
+    "valid": "2026-12-26T18:00:00Z",
+    "files": [
+     "ice_f003_0.png",
+     "ice_f003_1.png",
+     "ice_f003_2.png",
+     "ice_f003_3.png"
+    ],
+    "grid": "ice_f003.json"
+   },
+   {
+    "f": 4,
+    "valid": "2026-12-26T19:00:00Z",
+    "files": [
+     "ice_f004_0.png",
+     "ice_f004_1.png",
+     "ice_f004_2.png",
+     "ice_f004_3.png"
+    ],
+    "grid": "ice_f004.json"
+   },
+   {
+    "f": 6,
+    "valid": "2026-12-26T21:00:00Z",
+    "files": [
+     "ice_f006_0.png",
+     "ice_f006_1.png",
+     "ice_f006_2.png",
+     "ice_f006_3.png"
+    ],
+    "grid": "ice_f006.json"
+   },
+   {
+    "f": 9,
+    "valid": "2026-12-27T00:00:00Z",
+    "files": [
+     "ice_f009_0.png",
+     "ice_f009_1.png",
+     "ice_f009_2.png",
+     "ice_f009_3.png"
+    ],
+    "grid": "ice_f009.json"
+   },
+   {
+    "f": 12,
+    "valid": "2026-12-27T03:00:00Z",
+    "files": [
+     "ice_f012_0.png",
+     "ice_f012_1.png",
+     "ice_f012_2.png",
+     "ice_f012_3.png"
+    ],
+    "grid": "ice_f012.json"
+   }
+  ]
+ },
+ "turb": {
+  "bands": [
+   "SFC\u2013FL100",
+   "FL100\u2013180",
+   "FL180\u2013240",
+   "FL240\u2013300",
+   "FL300\u2013360",
+   "FL360\u2013500"
+  ],
+  "lims": [
+   [
+    0,
+    10000
+   ],
+   [
+    10000,
+    18000
+   ],
+   [
+    18000,
+    24000
+   ],
+   [
+    24000,
+    30000
+   ],
+   [
+    30000,
+    36000
+   ],
+   [
+    36000,
+    50001
+   ]
+  ],
+  "levels": [
+   3000,
+   6000,
+   9000,
+   12000,
+   15000,
+   18000,
+   21000,
+   24000,
+   27000,
+   30000,
+   33000,
+   36000,
+   39000,
+   42000,
+   45000,
+   48000,
+   51000
+  ],
+  "hours": [
+   {
+    "f": 1,
+    "valid": "2026-12-26T16:00:00Z",
+    "files": [
+     "turb_f001_0.png",
+     "turb_f001_1.png",
+     "turb_f001_2.png",
+     "turb_f001_3.png",
+     "turb_f001_4.png",
+     "turb_f001_5.png"
+    ],
+    "grid": "turb_f001.json"
+   },
+   {
+    "f": 3,
+    "valid": "2026-12-26T18:00:00Z",
+    "files": [
+     "turb_f003_0.png",
+     "turb_f003_1.png",
+     "turb_f003_2.png",
+     "turb_f003_3.png",
+     "turb_f003_4.png",
+     "turb_f003_5.png"
+    ],
+    "grid": "turb_f003.json"
+   },
+   {
+    "f": 6,
+    "valid": "2026-12-26T21:00:00Z",
+    "files": [
+     "turb_f006_0.png",
+     "turb_f006_1.png",
+     "turb_f006_2.png",
+     "turb_f006_3.png",
+     "turb_f006_4.png",
+     "turb_f006_5.png"
+    ],
+    "grid": "turb_f006.json"
+   },
+   {
+    "f": 9,
+    "valid": "2026-12-27T00:00:00Z",
+    "files": [
+     "turb_f009_0.png",
+     "turb_f009_1.png",
+     "turb_f009_2.png",
+     "turb_f009_3.png",
+     "turb_f009_4.png",
+     "turb_f009_5.png"
+    ],
+    "grid": "turb_f009.json"
+   },
+   {
+    "f": 12,
+    "valid": "2026-12-27T03:00:00Z",
+    "files": [
+     "turb_f012_0.png",
+     "turb_f012_1.png",
+     "turb_f012_2.png",
+     "turb_f012_3.png",
+     "turb_f012_4.png",
+     "turb_f012_5.png"
+    ],
+    "grid": "turb_f012.json"
+   },
+   {
+    "f": 15,
+    "valid": "2026-12-27T06:00:00Z",
+    "files": [
+     "turb_f015_0.png",
+     "turb_f015_1.png",
+     "turb_f015_2.png",
+     "turb_f015_3.png",
+     "turb_f015_4.png",
+     "turb_f015_5.png"
+    ],
+    "grid": "turb_f015.json"
+   },
+   {
+    "f": 18,
+    "valid": "2026-12-27T09:00:00Z",
+    "files": [
+     "turb_f018_0.png",
+     "turb_f018_1.png",
+     "turb_f018_2.png",
+     "turb_f018_3.png",
+     "turb_f018_4.png",
+     "turb_f018_5.png"
+    ],
+    "grid": "turb_f018.json"
+   }
+  ]
+ },
+ "ua": {
+  "cycle": "20261226 12Z",
+  "bounds": [
+   [
+    10.0,
+    -170.0
+   ],
+   [
+    72.0,
+    40.0
+   ]
+  ],
+  "hours": [
+   {
+    "f": 0,
+    "valid": "2026-12-26T12:00:00Z",
+    "grid": "ua_f000.json",
+    "png": "jet_f000.png"
+   },
+   {
+    "f": 3,
+    "valid": "2026-12-26T15:00:00Z",
+    "grid": "ua_f003.json",
+    "png": "jet_f003.png"
+   },
+   {
+    "f": 6,
+    "valid": "2026-12-26T18:00:00Z",
+    "grid": "ua_f006.json",
+    "png": "jet_f006.png"
+   },
+   {
+    "f": 9,
+    "valid": "2026-12-26T21:00:00Z",
+    "grid": "ua_f009.json",
+    "png": "jet_f009.png"
+   },
+   {
+    "f": 12,
+    "valid": "2026-12-27T00:00:00Z",
+    "grid": "ua_f012.json",
+    "png": "jet_f012.png"
+   },
+   {
+    "f": 15,
+    "valid": "2026-12-27T03:00:00Z",
+    "grid": "ua_f015.json",
+    "png": "jet_f015.png"
+   },
+   {
+    "f": 18,
+    "valid": "2026-12-27T06:00:00Z",
+    "grid": "ua_f018.json",
+    "png": "jet_f018.png"
+   },
+   {
+    "f": 21,
+    "valid": "2026-12-27T09:00:00Z",
+    "grid": "ua_f021.json",
+    "png": "jet_f021.png"
+   },
+   {
+    "f": 24,
+    "valid": "2026-12-27T12:00:00Z",
+    "grid": "ua_f024.json",
+    "png": "jet_f024.png"
+   },
+   {
+    "f": 27,
+    "valid": "2026-12-27T15:00:00Z",
+    "grid": "ua_f027.json",
+    "png": "jet_f027.png"
+   },
+   {
+    "f": 30,
+    "valid": "2026-12-27T18:00:00Z",
+    "grid": "ua_f030.json",
+    "png": "jet_f030.png"
+   },
+   {
+    "f": 33,
+    "valid": "2026-12-27T21:00:00Z",
+    "grid": "ua_f033.json",
+    "png": "jet_f033.png"
+   },
+   {
+    "f": 36,
+    "valid": "2026-12-28T00:00:00Z",
+    "grid": "ua_f036.json",
+    "png": "jet_f036.png"
+   },
+   {
+    "f": 39,
+    "valid": "2026-12-28T03:00:00Z",
+    "grid": "ua_f039.json",
+    "png": "jet_f039.png"
+   },
+   {
+    "f": 42,
+    "valid": "2026-12-28T06:00:00Z",
+    "grid": "ua_f042.json",
+    "png": "jet_f042.png"
+   },
+   {
+    "f": 45,
+    "valid": "2026-12-28T09:00:00Z",
+    "grid": "ua_f045.json",
+    "png": "jet_f045.png"
+   },
+   {
+    "f": 48,
+    "valid": "2026-12-28T12:00:00Z",
+    "grid": "ua_f048.json",
+    "png": "jet_f048.png"
+   }
+  ],
+  "source": "NOAA GFS 0.5 degree (tropopause and maximum wind)"
+ },
+ "tops": {
+  "time": "2026-12-26T17:10:37Z",
+  "grid": "tops.json",
+  "png": "tops.png",
+  "bounds": [
+   [
+    20.0,
+    -135.0
+   ],
+   [
+    55.0,
+    -60.0
+   ]
+  ],
+  "source": "NOAA MRMS echo tops (18 dBZ)"
+ },
+ "trop": {
+  "file": "tropics.json",
+  "made": "2026-12-26T17:11+00:00",
+  "storms": 0,
+  "errs": 0
+ },
+ "seas": {
+  "file": "seas.json",
+  "made": "2026-12-26T17:11+00:00"
+ },
+ "storms": {
+  "file": "storms.json",
+  "made": "2026-12-26T17:12Z",
+  "errs": 0
+ }
+}

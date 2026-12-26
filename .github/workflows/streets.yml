@@ -1,0 +1,53 @@
+name: Detailed street map
+
+# streets branch: Overture Maps vectors for the Detailed map on every 3D view (streets.py).
+# Checks daily; Overture publishes about once a month, so most days it stops right away ("Release unchanged").
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 9:17 UTC (2:17 AM Mountain)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild even if the Overture release has not changed"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: streets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Parquet and geometry readers
+        run: pip install pyarrow numpy shapely
+
+      - name: Build the street files from Overture Maps
+        id: make
+        env:
+          STREETS_FORCE: ${{ github.event.inputs.force }}
+          STREETS_THREADS: "12"
+        run: python3 -u streets.py
+
+      - name: Publish to the streets branch (replaces the previous release)
+        if: steps.make.outputs.skip != '1'
+        run: |
+          cd out_streets
+          du -sh .
+          git init -q -b streets
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Street map, Overture $(python3 -c 'import json;print(json.load(open("meta.json"))["rel"])')"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" streets

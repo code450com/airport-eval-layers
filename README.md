@@ -73,3 +73,10 @@ into gh-pages each hour.
   Watch List alert). Read from the travel.state.gov RSS feed, with the State Department's consular data API as a fallback; country names
   matched with Natural Earth plus aliases (unmatched titles listed in `unk`). If both fail, the last file is kept with `err` set.
 - Kept separate from the aviation conflict zones (`conflict.json`, FAA/EASA). Public domain (U.S. government).
+
+## Detailed street map (streets branch)
+
+`streets.py` (workflow `streets.yml`, daily check) turns Overture Maps into small vector files for the Detailed map on every 3D view:
+airport detail files `d/<LID>.json` (U.S. runways 5,000 ft+, world 7,000 ft+; 1.5 NM around the field), 1° area cells `a/` and 4° enroute
+cells `r/` for North America. It rebuilds only when Overture publishes a new release and force-pushes the `streets` branch, which the page
+reads from raw.githubusercontent.com. Data: Overture Maps Foundation (CDLA-Permissive-2.0, ODbL: OpenStreetMap contributors).

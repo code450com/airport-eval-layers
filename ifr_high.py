@@ -7,7 +7,7 @@ So this job makes the same picture from the FAA's own GeoTIFFs and the page uses
 Runs from .github/workflows/ifrh.yml once a day; does the work only when a new 56-day enroute cycle is in
 effect (or IFRH_FORCE=1). Source: https://aeronav.faa.gov/enroute/MM-DD-YYYY/ENR_H01..H12.zip, ENR_AKH01..02.zip
 (FAA Aeronautical Information Services, public domain). Writes out_ifrh/tiles/{z}/{x}/{y}.webp (XYZ, Web
-Mercator, zoom 5-9) and out_ifrh/cycle.txt; the workflow publishes them to the "ifrh" branch (replaced each cycle),
+Mercator, zoom 5-10) and out_ifrh/cycle.txt; the workflow publishes them to the "ifrh" branch (replaced each cycle),
 read by the page at https://raw.githubusercontent.com/code450com/airport-eval-layers/ifrh/tiles/{z}/{x}/{y}.webp
 
 Each chart sheet is cut to its neatline (the heavy border around the map) so the title and legend panels
@@ -28,7 +28,7 @@ PREV = "https://raw.githubusercontent.com/code450com/airport-eval-layers/ifrh/cy
 FORCE = os.environ.get("IFRH_FORCE") == "1"
 ONLY = [s for s in os.environ.get("IFRH_ONLY", "").split(",") if s]  # test runs: e.g. "H05"
 SHEETS = [f"H{n:02d}" for n in range(1, 13)] + ["AKH01", "AKH02"]
-ZOOM = os.environ.get("IFRH_ZOOM", "5-9")
+ZOOM = os.environ.get("IFRH_ZOOM", "5-10")  # zoom 10 since 2026-12-29 (Steven: sharper chart); the sheets are 400 dpi, about 92 m a pixel
 S = requests.Session(); S.headers.update(UA)
 
 
@@ -102,8 +102,8 @@ def main():
             cut = src[:-4] + "_cut.tif"
             run("gdal_translate", "-q", "-srcwin", str(x0), str(y0), str(w), str(h), src, cut)
             wm = src[:-4] + "_3857.tif"
-            # 152.87 m = zoom 10 pixel size: a little finer than the zoom 9 tiles we cut
-            run("gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:3857", "-tr", "152.87", "152.87", "-r", "bilinear",
+            # 76.44 m = zoom 11 pixel size: keeps the sheets' own ~92 m detail for the zoom 10 tiles we cut
+            run("gdalwarp", "-q", "-overwrite", "-t_srs", "EPSG:3857", "-tr", "76.437", "76.437", "-r", "bilinear",
                 "-dstalpha", "-co", "COMPRESS=DEFLATE", "-co", "TILED=YES", "-co", "BIGTIFF=IF_SAFER", cut, wm)
             os.remove(src); os.remove(cut)
             warped.append(wm)
@@ -112,7 +112,7 @@ def main():
     vrt = os.path.join(WORK, "all.vrt")
     run("gdalbuildvrt", "-q", vrt, *warped)
     run("gdal2tiles.py", "--xyz", "-q", "-z", ZOOM, "-r", "bilinear", "-w", "none", "--processes=4",
-        "--tiledriver=WEBP", "--webp-quality=72", vrt, os.path.join(OUT, "tiles"))
+        "--tiledriver=WEBP", "--webp-quality=80", vrt, os.path.join(OUT, "tiles"))
     open(os.path.join(OUT, "cycle.txt"), "w").write(cyc + "\n")
     n = sum(len(f) for _, _, f in os.walk(os.path.join(OUT, "tiles")))
     print("tiles", n)

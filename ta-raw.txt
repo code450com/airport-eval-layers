@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>travel.state.gov: Travel Advisories</title>
+    <link>https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html</link>
+    <description>As a first step in planning any trip abroad, check the Travel Advisories for your intended destination.</description>
+    <pubDate>Sat, 02 Jan 2027 15:12:01 GMT</pubDate>
+    <dc:date>2027-01-02T15:12:01Z</dc:date>
+    <item>
+      <title>Bahrain - Level 4: Do Not Travel</title>
+      <link>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.bhr.html</link>
+      <pubDate>Fri, 01 Jan 2027</pubDate>
+      <description><![CDATA[Do not travel<p>to <b>Bahrain </b>due toÂ <b>terrorismÂ </b>andÂ <b>armed conflict</b>.</p>
+<p>There is an increased risk of drone and missile targeting of American interests by Iran and the Iranian-supported Houthis. &nbsp;Civilian infrastructure and transportation hubs could be targeted. Additional staffing posture adjustments and movement restrictions may be imposed on U.S. personnel under Chief of Mission security responsibility due to evolving security issues.</p>
+<p><b>U.S. government employee travel restrictions</b></p>
+<p>Due to safety risks, U.S. government employees need special authorization to travel to Bahrain. Additional staffing posture adjustments may be imposed on U.S. personnel under Chief of Mission security responsibility due to evolving security issues.<u></u></p>
+<p><b>Armed Conflict</b></p>
+<p>Americans in the Middle East should exercise heightened vigilance due to the increased threat of armed attacks by Iranian-supported Houthis and Iranian efforts to target U.S. government officials and facilities in the region. &nbsp;Be aware of potential alerts, flight cancellations, airspace closures, and travel disruptions.</p>
+<p>Iran has launched attacks impacting U.S. assets in both Bahrain and Kuwait, and Iranian-supported Houthis have engaged in hostilities against Saudi Arabia, including attacks on civilian airports and other critical infrastructure resulting in civilian casualties and severe travel disruptions. &nbsp;<u>The hostilities have the potential to escalate rapidly.</u></p>
+<p>Americans traveling to or from the Middle East should monitor information about airport and airline operations and develop contingency plans in advance.&nbsp;</p>
+<p>Iran, the Houthis, and other groups supportive of Iran may target U.S. interests overseas or at locations associated with the United States and Americans throughout the world, including U.S. businesses and other institutions.&nbsp; &nbsp;&nbsp;</p>
+<p><b>Terrorism</b></p>
+<p>There is a risk of terrorist violence, including terrorist attacks and other activity, in Bahrain. &nbsp;Visit the U.S. Department of Stateâs <a href='https://www.state.gov/country-reports-on-terrorism/'>country reports on terrorism</a> to learn more. &nbsp;</p>
+<p>Terrorist groups continue plotting possible attacks in Bahrain. &nbsp;Terrorists may attack with little or no warning. &nbsp;Targets may include tourist sites, transportation hubs, markets, shopping malls, and religious sites as well as government and military facilities.</p>
+<p><b>Aviation Safety</b></p>
+<p>The Federal Aviation Administration (FAA) has issued an ongoing Notice to Airmen (NOTAM). &nbsp;This is due to risks to civil aviation operating within or nearby the Persian Gulf and the Gulf of Oman region, including Bahrain. &nbsp;For more information Americans should consult the <a href='https://www.faa.gov/air_traffic/publications/us_restrictions'>Federal Aviation Administrationâs Prohibitions, Restrictions and Notices</a>.</p>]]></description>
+      <category domain="Threat-Level">Level 4: Do Not Travel</category>
+      <category domain="Country-Tag">BA</category>
+      <category domain="Keyword">advisory</category>
+      <guid>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.bhr.html</guid>
+      <dc:identifier>BA,advisory</dc:identifier>
+    </item>
+    <item>
+      <title>Jordan - Level 4: Do Not Travel</title>
+      <link>https://travel.state.gov/content/tsg_aem/us/en/home/international-travel/travel-advisories/destination.jor.html</link>
+      <pubDate>Fri, 01 Jan 2027</pubDate>
+      <description><![CDATA[Do not travel<p>to <b>Jordan </b>due to <b>terrorism </b>and <b>armed conflict</b>. Some areas have increased risk. Read the entire Travel Advisory.</p>
+<p><span style=''>There is an increased risk of drone and missile targeting of American interests by Iran and the Iranian-supported Houthis.Â  Civilian infrastructure and transportation hubs could be targeted.Â  Additional staffing posture adjustments and movement restrictions may be imposed on U.S. personnel under Chief of Mission security responsibility due to evolving security issues.</span></p>
+<p><b>U.S. government employee travel restrictions</b></p>
+<p>Due to safety risks, U.S. government employees need special authorization to travel to Jordan.</p>
+<p><span style=''><b>Armed conflict</b></span></p>
+<p>Americans in the Middle East should exercise heightened vigilance due to the increased threat of armed attacks by Iranian-supported Houthis and Iranian efforts to target U.S. government officials and facilities in the region. Â Be aware of potential alerts, flight cancellations, airspace closures, and travel disruptions.</p>
+<p>Iran has launched attacks impacting U.S. assets in both Bahrain and Kuwait, and Iranian-supported Houthis have engaged in hostilities against Saudi Arabia, including attacks on civilian airports and other critical infrastructure resulting in civilian casualties and severe travel disruptions. Â <u>The hostilities have the potential to escalate rapidly.</u></p>
+<p>Americans traveling to or from the Middle East should monitor information about airpor

@@ -32,7 +32,8 @@ jobs:
           try { Invoke-WebRequest -Uri $u -OutFile C:\cari\cari7.zip -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } catch { Write-Host "direct link failed: $_" }
           if (!(Test-Path C:\cari\cari7.zip)) {
             $p = Invoke-WebRequest -Uri 'https://www.faa.gov/data_research/research/med_humanfacs/aeromedical/radiobiology/cari7' -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' -UseBasicParsing
-            $l = ($p.Links | Where-Object { $_.href -match 'cari_7exe\.zip' } | Select-Object -First 1).href
+            $p.Links | Where-Object { $_.href -match 'cari|zip|download' } | ForEach-Object { Write-Host "page link: $($_.href)" }
+            $l = ($p.Links | Where-Object { $_.href -match 'cari_?7.*\.zip|cari7.*\.exe' } | Select-Object -First 1).href
             if ($l -notmatch '^https?:') { $l = 'https://www.faa.gov' + $l }
             Write-Host "zip link: $l"
             Invoke-WebRequest -Uri $l -OutFile C:\cari\cari7.zip -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'

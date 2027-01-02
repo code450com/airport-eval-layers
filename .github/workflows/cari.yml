@@ -27,6 +27,7 @@ jobs:
         shell: pwsh
         run: |
           $ProgressPreference = 'SilentlyContinue'
+          foreach ($t in 'https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/aeromedical/cari_7Aexe.zip','https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/aeromedical/cari_7exe.zip','https://www.faa.gov/data_research/research/med_humanfacs/aeromedical/cari_7exe.zip','https://www.faa.gov/sites/faa.gov/files/cari_7exe.zip') { try { $r = Invoke-WebRequest -Uri $t -Method Head -UserAgent 'Mozilla/5.0' -UseBasicParsing; Write-Host "PROBE $($r.StatusCode) $t" } catch { Write-Host "PROBE fail $t" } }
           $u = 'https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/aeromedical/cari_7exe.zip'
           New-Item -ItemType Directory -Force -Path C:\cari | Out-Null
           try { Invoke-WebRequest -Uri $u -OutFile C:\cari\cari7.zip -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } catch { Write-Host "direct link failed: $_" }

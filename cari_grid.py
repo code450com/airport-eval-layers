@@ -10,7 +10,7 @@ import datetime as dt, glob, json, os, re, subprocess, sys, time
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r"C:\cari\x"
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXE = glob.glob(os.path.join(SRC, "**", "cari-7.exe"), recursive=True)[0]
+EXE = next(x for n in ("CARI-7A.exe", "cari-7.exe", "cari7a420.exe") for x in glob.glob(os.path.join(SRC, "**", n), recursive=True))  # FAA now ships CARI-7A only (2027-01)
 W = os.path.dirname(EXE)
 NOW = dt.datetime.now(dt.timezone.utc)
 MONTH = NOW.strftime("%Y/%m/00")
